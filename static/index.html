@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence — Timetable Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f7f8f6;
+      --sheet: #ffffff;
+      --ink: #1b2430;
+      --ink-soft: #475560;
+      --ink-muted: #68757f;
+      --rule: #d3d9d5;
+      --rule-strong: #2c3843;
+
+      --spruce: #1f5e5b;
+      --spruce-hover: #174947;
+      --spruce-tint: #e8f1f0;
+      --spruce-line: #9abdb9;
+
+      --ochre: #8a5a10;
+      --ochre-tint: #faf2df;
+      --ochre-line: #d4b475;
+
+      --moss: #285d3c;
+      --moss-tint: #eaf3ed;
+      --moss-line: #9bc0a8;
+
+      --plum: #5c4063;
+      --plum-tint: #f3edf5;
+      --plum-line: #c4b0ca;
+
+      --brick: #8f2d27;
+      --brick-tint: #faecea;
+      --brick-line: #d99f9a;
+
+      --font-sans: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: 14px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--spruce);
+      outline-offset: 2px;
+    }
+
+    /* Top utility bar — flat, quiet, architectural */
+    .topbar {
+      background: var(--sheet);
+      border-bottom: 1px solid var(--rule);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .brand-context {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      border-left: 1px solid var(--rule);
+      padding-left: 14px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons — flat, disciplined radius */
+    button {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      background: var(--sheet);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--paper); border-color: #aeb8b2; }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    button.primary {
+      background: var(--spruce);
+      border-color: var(--spruce);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--spruce-hover); border-color: var(--spruce-hover); }
+    button.quiet {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-soft);
+    }
+    button.quiet:hover { background: var(--paper); color: var(--ink); }
+    button.danger {
+      color: var(--brick);
+      border-color: var(--brick-line);
+      background: var(--sheet);
+    }
+    button.danger:hover { background: var(--brick-tint); }
+    button.sm { padding: 4px 9px; font-size: 12px; }
+
+    /* Primary navigation — single clean rule */
+    .nav-strip {
+      border-top: 1px solid #edf0ee;
+      background: var(--sheet);
+    }
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 11px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .nav-tab:hover { background: transparent; color: var(--ink); border-bottom-color: var(--rule); }
+    .nav-tab.active {
+      color: var(--spruce);
+      font-weight: 600;
+      border-bottom-color: var(--spruce);
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 28px 64px;
+    }
+
+    /* Inline natural-language command strip */
+    .cmd-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cmd-field {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0 4px 0 6px;
+    }
+    .cmd-field:focus-within {
+      border-color: var(--spruce);
+      box-shadow: 0 0 0 2px rgba(31, 94, 91, 0.14);
+    }
+    .mic-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      justify-content: center;
+      border-radius: 3px;
+    }
+    .mic-btn:hover { background: var(--paper); color: var(--spruce); }
+    .mic-btn.listening {
+      color: var(--brick);
+      background: var(--brick-tint);
+    }
+    .cmd-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 8px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      outline: none;
+    }
+    .cmd-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .cmd-log {
+      padding: 9px 12px;
+      border-left: 3px solid var(--spruce);
+      background: var(--sheet);
+      border-top: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cmd-log.err { border-left-color: var(--brick); background: var(--brick-tint); color: #5f1d18; }
+    .cmd-log.warn { border-left-color: var(--ochre); background: var(--ochre-tint); color: #5e3e0b; }
+    .cmd-log.ok { border-left-color: var(--moss); background: var(--moss-tint); color: #1b432a; }
+
+    /* Status strip */
+    .status-line {
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--spruce);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .status-line.ok { border-left-color: var(--moss); }
+    .status-line.err { border-left-color: var(--brick); background: var(--brick-tint); color: #5f1d18; }
+    .status-line.warn { border-left-color: var(--ochre); background: var(--ochre-tint); color: #5e3e0b; }
+    .status-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* Quiet inline tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      border-radius: 3px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .tag.ok { background: var(--moss-tint); border-color: var(--moss-line); color: var(--moss); }
+    .tag.warn { background: var(--ochre-tint); border-color: var(--ochre-line); color: var(--ochre); }
+    .tag.err { background: var(--brick-tint); border-color: var(--brick-line); color: var(--brick); }
+    .tag.spruce { background: var(--spruce-tint); border-color: var(--spruce-line); color: var(--spruce); }
+
+    /* Editorial sections — separated by rules, NOT shadow cards */
+    .panel {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .panel p.lead {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+    .subhead {
+      margin: 18px 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Compact key-figure strip (tabular numerals, single hairline dividers) */
+    .metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      margin-bottom: 18px;
+    }
+    .metric {
+      flex: 1 1 120px;
+      padding: 12px 16px;
+      border-right: 1px solid var(--rule);
+    }
+    .metric:last-child { border-right: none; }
+    .metric-label { font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
+    .metric-value {
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Form controls */
+    select, input[type="text"], input[type="number"], input[type="time"] {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 6px 9px;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--spruce);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(31, 94, 91, 0.14);
+    }
+    textarea.paste-box {
+      width: 100%;
+      min-height: 118px;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      resize: vertical;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+    .form-row .field { margin-bottom: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+
+    /* Dropzone — architectural blueprint desk, calm & clear */
+    .upload-desk {
+      border: 1.5px dashed var(--spruce-line);
+      background: var(--paper);
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .upload-desk:hover, .upload-desk.dragover {
+      border-color: var(--spruce);
+      background: var(--spruce-tint);
+    }
+    .upload-desk svg { color: var(--spruce); margin-bottom: 8px; }
+    .upload-desk h3 {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .upload-desk p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Segmented view switch */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--sheet);
+    }
+    .view-tabs button {
+      border: none;
+      border-right: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 6px 14px;
+      color: var(--ink-soft);
+      background: var(--sheet);
+    }
+    .view-tabs button:last-child { border-right: none; }
+    .view-tabs button.active {
+      background: var(--spruce);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* THE HERO: Architectural Academic Timetable Ledger */
+    .table-wrap { overflow-x: auto; }
+    .ledger-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .ledger-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ledger-detail {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    table.tt {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: var(--sheet);
+      border: 1.5px solid var(--rule-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    table.tt th, table.tt td {
+      border: 1px solid #9aa6a0;
+      text-align: center;
+      vertical-align: middle;
+      padding: 6px 6px;
+    }
+    table.tt thead th {
+      background: #eef1ef;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-bottom: 1.5px solid var(--rule-strong);
+    }
+    table.tt thead th .t-range {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    table.tt th.day-col {
+      width: 68px;
+      background: #eef1ef;
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      border-right: 1.5px solid var(--rule-strong);
+    }
+    table.tt th.break-col,
+    table.tt td.break-cell {
+      width: 30px;
+      background: #f2f4f2;
+      color: var(--ink-muted);
+      border-left: 1px solid var(--rule-strong);
+      border-right: 1px solid var(--rule-strong);
+      padding: 4px 2px;
+      font-size: 8.5px;
+      font-weight: 600;
+    }
+    .break-vert {
+      display: inline-block;
+      line-height: 1.15;
+      letter-spacing: 0.06em;
+    }
+    .break-vert span {
+      display: block;
+      margin-top: 4px;
+      font-size: 8px;
+      font-weight: 500;
+    }
+    table.tt td.slot {
+      height: 70px;
+      cursor: pointer;
+      position: relative;
+      padding: 7px 6px;
+    }
+    table.tt td.slot:hover {
+      outline: 2px solid var(--spruce);
+      outline-offset: -2px;
+      z-index: 2;
+    }
+    table.tt td.slot.empty {
+      background: var(--paper);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-style: italic;
+      cursor: default;
+    }
+    table.tt td.slot.empty:hover { outline: none; }
+    table.tt td.slot.kind-theory {
+      background: #ffffff;
+      color: var(--ink);
+    }
+    table.tt td.slot.kind-lab {
+      background: var(--spruce-tint);
+      color: #123b39;
+    }
+    table.tt td.slot.kind-fixed {
+      background: var(--ochre-tint);
+      color: #5e3e0b;
+    }
+    table.tt td.slot.kind-project {
+      background: var(--moss-tint);
+      color: #1a3f28;
+    }
+    table.tt td.slot.kind-special {
+      background: var(--plum-tint);
+      color: #412c46;
+    }
+    .slot-title {
+      font-weight: 700;
+      font-size: 12.5px;
+      line-height: 1.22;
+      color: inherit;
+    }
+    table.tt td.slot.merged .slot-title {
+      font-size: 13.5px;
+      letter-spacing: 0.01em;
+    }
+    .slot-meta {
+      font-size: 10px;
+      color: var(--ink-soft);
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+    .slot-room {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 6px;
+      border-radius: 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+      border: 1px solid var(--spruce-line);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--spruce);
+    }
+    .lock-mark {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      color: var(--ink-soft);
+      opacity: 0.7;
+    }
+
+    /* Key legend */
+    .key-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .key-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border: 1px solid #9aa6a0;
+      display: inline-block;
+    }
+
+    /* Data & ledger tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--rule);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.data-table th {
+      background: #eef1ef;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 1.5px solid #aab4ae;
+    }
+    table.data-table tbody tr:hover td { background: #fafbfa; }
+
+    /* Verification list — clean ledger rows */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      border-top: 1px solid var(--rule);
+      border-left: 1px solid var(--rule);
+      background: var(--sheet);
+      margin-bottom: 20px;
+    }
+    .audit-item {
+      padding: 13px 16px;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .audit-item.fail { background: var(--brick-tint); }
+    .audit-item h4 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .audit-item .detail { font-size: 12px; color: var(--ink-muted); }
+    .audit-item.fail .detail { color: var(--brick); }
+
+    .util-track {
+      width: 100%;
+      height: 6px;
+      background: #e3e7e4;
+      overflow: hidden;
+    }
+    .util-track > div { height: 100%; background: var(--spruce); }
+
+    .free-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .free-col {
+      border-top: 2px solid var(--rule-strong);
+      padding-top: 10px;
+    }
+    .free-col h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+
+    .fac-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .fac-chip {
+      border: 1px solid var(--rule);
+      background: var(--sheet);
+      color: var(--ink-soft);
+      border-radius: 3px;
+      padding: 3px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .fac-chip.selected {
+      background: var(--spruce);
+      border-color: var(--spruce);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .rule-group {
+      border-top: 1px solid var(--rule);
+      margin-top: 14px;
+      padding-top: 12px;
+    }
+    .rule-group-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+    .check-grid label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .hidden { display: none !important; }
+
+    /* Official A4 Landscape Print Sheet */
+    .print-header, .print-footer { display: none; }
+    .print-header {
+      border: 1.5pt solid #1b2430;
+      padding: 8px 14px;
+      margin-bottom: 8px;
+      text-align: center;
+      background: #fff;
+    }
+    .print-header h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 15pt;
+      font-weight: 700;
+      color: #1b2430;
+    }
+    .print-header .ph-sub { font-size: 9pt; color: #33404d; margin-top: 2px; }
+    .print-header .ph-row {
+      display: flex;
+      justify-content: space-between;
+      border-top: 0.8pt solid #475560;
+      margin-top: 6px;
+      padding-top: 4px;
+      font-size: 9pt;
+      font-weight: 600;
+      color: #1b2430;
+    }
+    .print-footer {
+      margin-top: 20px;
+      justify-content: space-between;
+      padding: 0 28px;
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: #1b2430;
+    }
+    .print-footer div {
+      border-top: 0.8pt solid #1b2430;
+      padding-top: 4px;
+      min-width: 155px;
+      text-align: center;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body { background: #fff !important; font-size: 8.5pt !important; }
+      .topbar, .cmd-strip, .status-line, .metrics-bar, .toolbar, .key-row, .no-print, .ledger-meta, #courseLegendSub, #courseLegendCard h2 {
+        display: none !important;
+      }
+      main { padding: 0 !important; max-width: none !important; width: 100% !important; }
+      .panel { border: none !important; padding: 0 !important; margin: 0 0 8px 0 !important; background: #fff !important; }
+      .table-wrap { overflow: visible !important; }
+      .print-header { display: block !important; }
+      .print-footer { display: flex !important; }
+      table.tt {
+        width: 100% !important;
+        min-width: 0 !important;
+        border: 1.5pt solid #1b2430 !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+      }
+      table.tt th, table.tt td {
+        border: 0.9pt solid #1b2430 !important;
+        padding: 4px 3px !important;
+        outline: none !important;
+      }
+      table.tt thead th {
+        background: #e9ecea !important;
+        color: #1b2430 !important;
+        font-size: 8pt !important;
+        border-bottom: 1.3pt solid #1b2430 !important;
+      }
+      table.tt thead th .t-range { color: #33404d !important; font-size: 6.8pt !important; }
+      table.tt th.day-col { width: 52px !important; font-size: 8pt !important; border-right: 1.3pt solid #1b2430 !important; }
+      table.tt th.break-col, table.tt td.break-cell {
+        width: 26px !important;
+        font-size: 6.2pt !important;
+        border-left: 1pt solid #1b2430 !important;
+        border-right: 1pt solid #1b2430 !important;
+        background: #f2f4f2 !important;
+        color: #1b2430 !important;
+      }
+      table.tt td.slot { height: 42px !important; }
+      table.tt td.slot.kind-lab { background: #e8f1f0 !important; }
+      table.tt td.slot.kind-fixed { background: #faf2df !important; }
+      table.tt td.slot.kind-project { background: #eaf3ed !important; }
+      table.tt td.slot.kind-special { background: #f3edf5 !important; }
+      table.tt td.slot.empty { background: #f7f8f6 !important; color: #55616b !important; }
+      .slot-title { font-size: 8pt !important; }
+      table.tt td.slot.merged .slot-title { font-size: 9pt !important; }
+      .slot-meta { font-size: 6.5pt !important; color: #1b2430 !important; margin-top: 1px !important; }
+      .slot-room { font-size: 6.2pt !important; border-color: #1f5e5b !important; color: #123b39 !important; margin-top: 2px !important; }
+      .lock-mark { display: none !important; }
+      table.data-table {
+        width: 100% !important;
+        font-size: 7.2pt !important;
+        border: 1.1pt solid #1b2430 !important;
+        border-collapse: collapse !important;
+      }
+      table.data-table th, table.data-table td {
+        border: 0.7pt solid #33404d !important;
+        padding: 3px 5px !important;
+      }
+      table.data-table th { background: #e9ecea !important; color: #1b2430 !important; }
+      #courseLegendCard { page-break-inside: avoid; margin-top: 6px !important; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner, .nav-inner, main { padding-left: 16px; padding-right: 16px; }
+      .brand-context { border-left: none; padding-left: 0; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 id="hdrTitle">Cadence</h1>
+        <span class="brand-context" id="hdrSub">No schedule loaded</span>
+      </div>
+      <div class="actions">
+        <button id="btnImportJson">Import JSON</button>
+        <input type="file" id="fileImportJson" accept=".json" class="hidden" />
+        <button id="btnExportJson">Export JSON</button>
+        <button id="btnClearAll" class="danger">Clear workspace</button>
+        <button id="btnPrint">Print PDF</button>
+        <button id="btnGenerate" class="primary">Generate timetable</button>
+      </div>
+    </div>
+    <nav class="nav-strip">
+      <div class="nav-inner">
+        <button class="nav-tab active" data-tab="upload">Import sheet</button>
+        <button class="nav-tab" data-tab="timetables">Schedules</button>
+        <button class="nav-tab" data-tab="verify">Verification and free slots</button>
+        <button class="nav-tab" data-tab="bell">Working hours</button>
+        <button class="nav-tab" data-tab="constraints">Constraints</button>
+        <button class="nav-tab" data-tab="sections">Classes and faculty</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Inline natural-language command line -->
+    <div class="cmd-strip no-print">
+      <div class="cmd-row">
+        <div class="cmd-field">
+          <button id="btnMic" class="mic-btn" title="Voice input (Chrome or Edge)" aria-label="Voice input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </button>
+          <input type="text" id="cmdInput" class="cmd-input" placeholder="Type or speak a schedule change, for example: Make Dr. Ravi unavailable Friday morning" />
+        </div>
+        <button id="btnSendCmd" class="primary">Apply change</button>
+        <button id="btnUndo" disabled>Undo</button>
+      </div>
+      <div class="cmd-meta">
+        <span>Edits are applied directly to the constraints and re-solved with CP-SAT.</span>
+        <span id="engineBadge" class="tag">Checking parser</span>
+      </div>
+      <div id="cmdLog" class="cmd-log hidden"></div>
+    </div>
+
+    <div id="statusBanner" class="status-line">
+      <span id="statusText">Upload a CSV, TSV, or Excel file to build a timetable.</span>
+      <span id="statusBadges" class="status-tags"></span>
+    </div>
+
+    <!-- Import sheet -->
+    <section id="tab-upload">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Import department sheet</h2>
+            <p class="lead">Drop any CSV, TSV, or Excel workbook (single or multi-sheet). Column roles, faculty names, working hours, free periods, labs, and block sizes are detected automatically.</p>
+          </div>
+          <button id="btnDownloadTemplate">Download blank CSV</button>
+        </div>
+
+        <div id="dropzone" class="upload-desk">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <h3>Drop a CSV or Excel file here, or click to browse</h3>
+          <p>Accepts .xlsx, .xls, .csv, and .tsv files with custom column headers.</p>
+          <input type="file" id="smartFileInput" accept=".csv,.tsv,.xlsx,.xls" class="hidden" />
+        </div>
+
+        <div class="subhead">Or paste rows from Excel or Google Sheets</div>
+        <textarea id="pasteBox" class="paste-box" placeholder="Year, Section, Subject, Faculty, Hours, Room&#10;II, A, Machine Learning, Dr. Ravi, 4, Room 101&#10;II, A, ML Lab, Dr. Ravi; Ms. Priya, 3, Lab 1"></textarea>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:center;">
+          <button id="btnAnalyzePaste" class="primary">Analyze pasted rows</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;">
+            <input type="checkbox" id="chkAutoSolve" checked /> Generate and verify immediately
+          </label>
+        </div>
+      </div>
+
+      <div id="predictionPanel" class="hidden">
+        <div class="metrics-bar" id="predStats"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Detected structure</h2>
+              <p class="lead">Verify how your columns were mapped. Adjust any selector if a header was ambiguous, then re-apply.</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="btnReapplyMapping">Re-apply mapping</button>
+              <button id="btnConfirmGenerate" class="primary">Generate and verify</button>
+            </div>
+          </div>
+          <div id="predWarnings"></div>
+          <div id="sheetMappingsArea"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Classes and free hours</h2>
+            <p class="lead">Weekly assigned hours compared with available periods in the working week.</p>
+            <div class="table-wrap" id="predSectionsTable"></div>
+          </div>
+          <div class="panel">
+            <h2>Faculty workload summary</h2>
+            <p class="lead">Detected staff members, weekly teaching hours, and suggested daily cap.</p>
+            <div class="table-wrap" style="max-height:320px;overflow-y:auto;" id="predFacultyTable"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Detected labs and classrooms</h2>
+          <div id="predRoomsArea" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedules -->
+    <section id="tab-timetables" class="hidden">
+      <div class="metrics-bar" id="statsRow"></div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <div class="view-tabs" id="viewSwitch">
+              <button class="active" data-view="class">Class</button>
+              <button data-view="faculty">Faculty</button>
+              <button data-view="room">Lab and room</button>
+            </div>
+            <select id="entitySelect"></select>
+          </div>
+          <span style="font-size:12px;color:var(--ink-muted);" id="viewHint">Click a cell in Class view to lock or unlock that slot.</span>
+        </div>
+
+        <div class="print-header" id="printHeader"></div>
+        <div id="gridMeta" class="ledger-meta"></div>
+        <div class="table-wrap" id="timetableContainer">
+          <p class="lead">Import a sheet and generate a timetable to inspect schedules here.</p>
+        </div>
+
+        <div class="key-row">
+          <span class="key-item"><span class="swatch" style="background:#fff;"></span> Theory</span>
+          <span class="key-item"><span class="swatch" style="background:var(--spruce-tint);border-color:var(--spruce-line);"></span> Lab session</span>
+          <span class="key-item"><span class="swatch" style="background:var(--ochre-tint);border-color:var(--ochre-line);"></span> Fixed or exam</span>
+          <span class="key-item"><span class="swatch" style="background:var(--moss-tint);border-color:var(--moss-line);"></span> Project</span>
+          <span class="key-item"><span class="swatch" style="background:var(--plum-tint);border-color:var(--plum-line);"></span> Special</span>
+          <span class="key-item"><span class="swatch" style="background:var(--paper);"></span> Free period</span>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="courseLegendCard">
+        <h2>Course and faculty reference</h2>
+        <p class="lead" id="courseLegendSub"></p>
+        <div class="table-wrap" id="courseLegendTable" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="print-footer">
+        <div>Timetable In-Charge</div>
+        <div>Class Advisor / Coordinator</div>
+        <div>Head of Department</div>
+      </div>
+    </section>
+
+    <!-- Verification and free slots -->
+    <section id="tab-verify" class="hidden">
+      <div id="verifyBanner" class="status-line"><span>Generate a timetable to run the verification checks.</span></div>
+      <div class="audit-grid" id="auditChecksGrid"></div>
+
+      <div class="panel" id="freeFinderCard">
+        <div class="panel-head">
+          <div>
+            <h2>Free classes, faculty, and rooms</h2>
+            <p class="lead">Select a day and period to list available sections, teachers, and labs.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="ffDay"></select>
+            <select id="ffPeriod"></select>
+          </div>
+        </div>
+        <div id="freeFinderResult" class="free-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Lab and room utilization</h2>
+        <div class="table-wrap" id="roomReportTable" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Faculty workload and pressure audit</h2>
+        <p class="lead">Tracks daily distribution, consecutive heavy days, back-to-back lectures, and overall pressure score (lower is better).</p>
+        <div class="table-wrap" id="facultyReportTable" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Working hours -->
+    <section id="tab-bell" class="hidden">
+      <div class="panel">
+        <h2>Working hours and bell schedule</h2>
+        <p class="lead">Configure start time, period length, periods per day, working days, and breaks for your institution.</p>
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="field"><label>Institution</label><input type="text" id="bellInstitution" /></div>
+          <div class="field"><label>Department</label><input type="text" id="bellDepartment" /></div>
+          <div class="field"><label>Start time (24h)</label><input type="time" id="bellStart" /></div>
+          <div class="field"><label>Period length (min)</label><input type="number" id="bellDuration" min="30" max="120" /></div>
+          <div class="field"><label>Periods per day</label><input type="number" id="bellPeriods" min="4" max="12" /></div>
+          <div class="field"><label>Working days</label><input type="text" id="bellDays" /></div>
+        </div>
+        <div class="subhead">Breaks and lunch</div>
+        <div id="breaksList"></div>
+        <div class="form-row" style="margin-top:8px;">
+          <div class="field"><label>After period</label><input type="number" id="newBreakAfter" min="1" max="10" value="2" style="width:90px;" /></div>
+          <div class="field"><label>Label</label><input type="text" id="newBreakLabel" placeholder="Break or Lunch" style="width:140px;" /></div>
+          <div class="field"><label>Duration (min)</label><input type="number" id="newBreakDur" min="5" max="120" value="15" style="width:100px;" /></div>
+          <button id="btnAddBreak">Add break</button>
+          <button id="btnApplyBell" class="primary">Apply schedule</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Day timeline preview</h2>
+        <div id="bellPreview" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- Constraints -->
+    <section id="tab-constraints" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Locked slots</h2>
+          <p class="lead">Fix exams, open electives, or reserved periods so the solver preserves them.</p>
+          <div class="form-row" style="margin-top:12px;">
+            <div class="field"><label>Section</label><select id="lkSection"></select></div>
+            <div class="field"><label>Day</label><select id="lkDay"></select></div>
+            <div class="field"><label>Period</label><select id="lkPeriod"></select></div>
+            <div class="field"><label>Course</label><select id="lkCourse"></select></div>
+            <button id="btnAddLock" class="primary sm">Lock slot</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Section</th><th>Day</th><th>Period</th><th>Course</th><th></th></tr></thead>
+              <tbody id="locksTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Faculty rules and solver policy</h2>
+          <div class="form-row" style="margin-top:12px;">
+            <div class="field">
+              <label>Rule type</label>
+              <select id="frType">
+                <option value="max_hours_per_day">Max hours per day</option>
+                <option value="unavailable">Unavailable slot</option>
+                <option value="prefer_period">Prefer period</option>
+                <option value="force_period">Force period</option>
+              </select>
+            </div>
+            <div class="field"><label>Faculty</label><select id="frFaculty"></select></div>
+            <div class="field" id="frSecWrap"><label>Section</label><select id="frSection"></select></div>
+            <div class="field" id="frCourseWrap"><label>Course</label><select id="frCourse"></select></div>
+            <div class="field" id="frDayWrap"><label>Day</label><select id="frDay"></select></div>
+            <div class="field" id="frPeriodWrap"><label>Period</label><select id="frPeriod"></select></div>
+            <div class="field" id="frValWrap"><label>Max hrs</label><input type="number" id="frValue" min="1" max="10" value="4" style="width:72px;" /></div>
+            <button id="btnAddRule" class="primary sm">Add rule</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Type</th><th>Rule</th><th></th></tr></thead>
+              <tbody id="rulesTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="rule-group">
+            <div class="grid-4">
+              <div class="field"><label>Max same theory/day</label><input type="number" id="prefMaxTheory" min="1" max="4" /></div>
+              <div class="field"><label>Lab start periods</label><input type="text" id="prefLabStarts" placeholder="2,5" /></div>
+              <div class="field"><label>Solver limit (sec)</label><input type="number" id="prefTimeLimit" min="2" max="120" /></div>
+              <div class="field" style="justify-content:center;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="prefAvoidMultiLab" /> Avoid two labs/day
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="rule-group">
+            <div class="rule-group-title">Lab and theory structure (hard constraints)</div>
+            <div class="check-grid">
+              <label><input type="checkbox" id="prefStrictLabWin" checked /> Strict lab windows (P2-P4 or P5-P7, never across lunch)</label>
+              <label><input type="checkbox" id="prefNoSatLabs" checked /> No labs on Saturday</label>
+              <label><input type="checkbox" id="prefMaxOneLabSec" checked /> Max one lab session per day per section</label>
+              <label><input type="checkbox" id="prefTheoryOnceDay" checked /> Max one hour per day per core theory</label>
+              <label><input type="checkbox" id="prefAvoidSatTheory" checked /> Keep core theory on weekdays</label>
+            </div>
+          </div>
+
+          <div class="rule-group">
+            <div class="rule-group-title">Faculty workload fairness</div>
+            <div class="check-grid">
+              <label><input type="checkbox" id="prefBalanceWorkload" checked /> Balance daily teaching hours</label>
+              <label><input type="checkbox" id="prefAvoidConsecHeavy" checked /> Avoid back-to-back heavy or lab days</label>
+              <label><input type="checkbox" id="prefAvoidConsecClasses" checked /> Avoid consecutive theory or lab-adjacent classes</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Classes and faculty -->
+    <section id="tab-sections" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Classes and courses</h2>
+            <p class="lead">Inspect or adjust imported allocations, hours, faculty assignments, and rooms.</p>
+          </div>
+          <button id="btnAddSection">Add section</button>
+        </div>
+        <div class="toolbar">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="font-weight:500;font-size:12.5px;color:var(--ink-soft);">Section</label>
+            <select id="editSectionSelect"></select>
+            <span id="sectionHoursPill" class="tag spruce"></span>
+            <span id="sectionFreePill" class="tag ok"></span>
+            <button id="btnDeleteSection" class="danger sm">Delete section</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Name</th><th>Kind</th><th>Hours</th><th>Block</th><th>Faculty</th><th>Rooms</th><th></th></tr></thead>
+            <tbody id="coursesEditTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="subhead">Add course</div>
+        <div class="form-row">
+          <div class="field"><label>Code</label><input type="text" id="ncCode" placeholder="ML" style="width:85px;" /></div>
+          <div class="field"><label>Name</label><input type="text" id="ncName" placeholder="Machine Learning" style="width:170px;" /></div>
+          <div class="field">
+            <label>Kind</label>
+            <select id="ncKind">
+              <option value="theory">theory</option>
+              <option value="lab">lab</option>
+              <option value="project">project</option>
+              <option value="fixed">fixed</option>
+              <option value="special">special</option>
+            </select>
+          </div>
+          <div class="field"><label>Hours</label><input type="number" id="ncHours" min="1" max="12" value="3" style="width:68px;" /></div>
+          <div class="field"><label>Block</label><input type="number" id="ncBlock" min="1" max="4" value="1" style="width:62px;" /></div>
+          <div class="field"><label>Rooms</label><input type="text" id="ncRoom" placeholder="Room or lab" style="width:130px;" /></div>
+          <div class="field"><label>Faculty</label><input type="text" id="ncFaculty" placeholder="Select below or type" style="width:190px;" /></div>
+          <button id="btnAddCourse" class="primary sm">Add course</button>
+        </div>
+        <div id="facPickerChips" class="fac-picker"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Faculty directory (<span id="facDirCount">0</span>)</h2>
+        <div class="form-row" style="margin-top:12px;">
+          <div class="field"><label>Name</label><input type="text" id="nfName" placeholder="Dr. Name" style="width:190px;" /></div>
+          <div class="field"><label>Phone</label><input type="text" id="nfPhone" style="width:130px;" /></div>
+          <div class="field"><label>Cabin</label><input type="text" id="nfCabin" style="width:110px;" /></div>
+          <button id="btnAddFaculty" class="primary sm">Add faculty</button>
+        </div>
+        <div class="table-wrap" style="max-height:280px;overflow-y:auto;">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Cabin</th><th></th></tr></thead>
+            <tbody id="facDirTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      config: null,
+      result: null,
+      activeTab: "upload",
+      view: "class",
+      selectedEntity: "",
+      editSectionId: "",
+      history: [],
+      lastUploadFile: null,
+      lastPasteText: "",
+      lastSheets: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    const ROLES = ["section", "year", "code", "name", "faculty", "hours", "kind", "block_size", "rooms", "phone", "cabin", "max_hours_per_day", "capacity", "day", "period", "reason"];
+
+    function setBanner(type, text, badges = "") {
+      $("statusBanner").className = "status-line " + type;
+      $("statusText").textContent = text;
+      $("statusBadges").innerHTML = badges;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      state.activeTab = tabName;
+      ["upload", "timetables", "verify", "bell", "constraints", "sections"].forEach((t) => {
+        $("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+    }
+
+    function pushHistory() {
+      if (!state.config) return;
+      state.history.push(JSON.stringify(state.config));
+      if (state.history.length > 20) state.history.shift();
+      $("btnUndo").disabled = false;
+    }
+
+    function showCmdLog(type, lines) {
+      const el = $("cmdLog");
+      el.className = "cmd-log " + type;
+      el.innerHTML = lines.map((l) => `<div>${l}</div>`).join("");
+      el.classList.remove("hidden");
+    }
+
+    async function loadCleanWorkspace() {
+      const res = await fetch("/api/default-config");
+      state.config = await res.json();
+      state.result = null;
+      state.lastSheets = [];
+      state.lastUploadFile = null;
+      state.lastPasteText = "";
+      state.selectedEntity = "";
+      state.editSectionId = "";
+      state.history = [];
+      $("btnUndo").disabled = true;
+      $("predictionPanel").classList.add("hidden");
+      $("timetableContainer").innerHTML = `<p class="lead">Import a sheet and generate a timetable to inspect schedules here.</p>`;
+      $("courseLegendCard").classList.add("hidden");
+      $("statsRow").innerHTML = "";
+      syncHeaderAndForms();
+      renderVerificationReport();
+      checkOllama();
+      setBanner("info", "Upload a CSV, TSV, or Excel file to build a timetable.");
+    }
+
+    async function checkOllama() {
+      try {
+        const res = await fetch("/api/ollama-status");
+        const info = await res.json();
+        if (info.available) {
+          $("engineBadge").textContent = `Ollama: ${info.default_model}`;
+          $("engineBadge").className = "tag ok";
+        } else {
+          $("engineBadge").textContent = "Built-in parser ready";
+          $("engineBadge").className = "tag spruce";
+        }
+      } catch {
+        $("engineBadge").textContent = "Offline parser";
+        $("engineBadge").className = "tag";
+      }
+    }
+
+    function syncHeaderAndForms() {
+      const m = state.config.meta || {};
+      const b = state.config.bell_schedule;
+      $("hdrTitle").textContent = "Cadence";
+      $("hdrSub").textContent = state.config.sections.length
+        ? `${m.institution || "Department"}, ${state.config.sections.length} classes, ${allFacultyList().length} faculty`
+        : "No schedule loaded";
+
+      $("bellInstitution").value = m.institution || "";
+      $("bellDepartment").value = m.department || "";
+      $("bellStart").value = b.start_time || "09:00";
+      $("bellDuration").value = b.period_duration_min || 50;
+      $("bellPeriods").value = b.num_periods || 7;
+      $("bellDays").value = (b.days || []).join(",");
+
+      const p = state.config.preferences || {};
+      $("prefMaxTheory").value = p.max_same_theory_per_day ?? 1;
+      $("prefLabStarts").value = (p.lab_start_periods || [2, 5]).join(",");
+      $("prefTimeLimit").value = p.time_limit_seconds ?? 30;
+      $("prefAvoidMultiLab").checked = p.avoid_same_day_multiple_labs ?? true;
+      $("prefBalanceWorkload").checked = p.balance_faculty_workload ?? true;
+      $("prefAvoidConsecHeavy").checked = p.avoid_back_to_back_heavy_days ?? true;
+      $("prefAvoidConsecClasses").checked = p.avoid_consecutive_classes ?? true;
+      $("prefStrictLabWin").checked = p.strict_lab_windows ?? true;
+      $("prefNoSatLabs").checked = p.no_saturday_labs ?? true;
+      $("prefMaxOneLabSec").checked = p.max_one_lab_per_section_day ?? true;
+      $("prefTheoryOnceDay").checked = p.core_theory_once_per_day ?? true;
+      $("prefAvoidSatTheory").checked = p.avoid_saturday_theory ?? true;
+
+      renderBreaks();
+      renderConstraintsTab();
+      renderSectionsTab();
+      previewBellSchedule();
+    }
+
+    async function previewBellSchedule() {
+      const res = await fetch("/api/preview-bell", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state.config.bell_schedule),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      $("bellPreview").innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;">` +
+        data.timeline.map((t) => t.kind === "break"
+          ? `<span class="tag warn">${esc(t.label)}: ${esc(t.range)} (${t.duration_min} min)</span>`
+          : `<span class="tag spruce">${esc(t.label)}: ${esc(t.range)}</span>`
+        ).join("") + `</div>`;
+    }
+
+    function renderBreaks() {
+      $("breaksList").innerHTML = (state.config.bell_schedule.breaks || []).map((br, i) => `
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
+          <span class="tag warn">After P${br.after_period}</span>
+          <span><strong>${esc(br.label)}</strong>, ${br.duration_min} min</span>
+          <button class="danger sm" onclick="removeBreak(${i})">Remove</button>
+        </div>
+      `).join("") || `<span class="lead">No breaks configured.</span>`;
+    }
+    window.removeBreak = (i) => { state.config.bell_schedule.breaks.splice(i, 1); renderBreaks(); previewBellSchedule(); };
+
+    function ensureFacultyDirectory() {
+      if (!Array.isArray(state.config.faculty_directory)) state.config.faculty_directory = [];
+      const seen = new Set(state.config.faculty_directory.map((f) => f.name));
+      state.config.sections.forEach((sec) =>
+        sec.courses.forEach((c) => (c.faculty || []).forEach((n) => {
+          if (n && !seen.has(n)) { seen.add(n); state.config.faculty_directory.push({ name: n, phone: "", cabin: "" }); }
+        }))
+      );
+    }
+
+    function allFacultyList() {
+      ensureFacultyDirectory();
+      const s = new Set(state.config.faculty_directory.map((f) => f.name));
+      state.config.sections.forEach((sec) => sec.courses.forEach((c) => (c.faculty || []).forEach((f) => f && s.add(f))));
+      return [...s].sort();
+    }
+
+    function allCourseCodes() {
+      const s = new Set();
+      state.config.sections.forEach((sec) => sec.courses.forEach((c) => s.add(c.code)));
+      return [...s].sort();
+    }
+
+    async function handleSmartUpload(file, mappingOverrides = null) {
+      state.lastUploadFile = file;
+      state.lastPasteText = "";
+      setBanner("info", `Analyzing "${file.name}"...`);
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("bell_json", JSON.stringify(state.config.bell_schedule));
+      fd.append("auto_solve", $("chkAutoSolve").checked ? "true" : "false");
+      if (mappingOverrides) fd.append("mapping_json", JSON.stringify(mappingOverrides));
+
+      const res = await fetch("/api/smart-upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) { setBanner("err", data.detail || "Upload failed."); return; }
+      processSmartResponse(data);
+    }
+
+    async function handleSmartPaste(text, mappingOverrides = null) {
+      state.lastPasteText = text;
+      state.lastUploadFile = null;
+      setBanner("info", "Analyzing pasted rows...");
+      const res = await fetch("/api/smart-paste", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          filename: "pasted_sheet.csv",
+          bell_schedule: state.config.bell_schedule,
+          mapping_overrides: mappingOverrides,
+          auto_solve: $("chkAutoSolve").checked,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setBanner("err", data.detail || "Could not parse pasted text."); return; }
+      processSmartResponse(data);
+    }
+
+    function processSmartResponse(data) {
+      if (!data.ok) {
+        setBanner("err", "Could not detect timetable data: " + (data.errors || []).join("; "));
+        $("predictionPanel").classList.add("hidden");
+        return;
+      }
+
+      pushHistory();
+      state.config = data.config;
+      state.lastSheets = data.sheets || [];
+      state.editSectionId = state.config.sections[0]?.id || "";
+      state.selectedEntity = "";
+      syncHeaderAndForms();
+      renderPredictions(data);
+
+      if (data.result) {
+        applySolverResult(data.result);
+        if (data.result.status === "OPTIMAL" || data.result.status === "FEASIBLE") {
+          setBanner("ok", `Generated ${data.result.status.toLowerCase()} timetable in ${data.result.solve_time_sec}s with ${data.result.clash_count} clashes.`,
+            `<span class="tag ok">${data.result.audit?.passed_checks}/${data.result.audit?.total_checks} checks passed</span>`);
+          switchTab("timetables");
+        }
+      } else {
+        setBanner("ok", `Detected ${data.predictions.faculty_count} faculty, ${data.predictions.sections_count} classes, and ${data.predictions.labs_count} labs. Review below before generating.`);
+      }
+    }
+
+    function renderPredictions(data) {
+      const p = data.predictions;
+      $("predictionPanel").classList.remove("hidden");
+      $("predStats").innerHTML = `
+        <div class="metric"><div class="metric-label">Faculty</div><div class="metric-value">${p.faculty_count}</div></div>
+        <div class="metric"><div class="metric-label">Classes</div><div class="metric-value">${p.sections_count}</div></div>
+        <div class="metric"><div class="metric-label">Allocations</div><div class="metric-value">${p.allocations_count}</div></div>
+        <div class="metric"><div class="metric-label">Labs</div><div class="metric-value">${p.labs_count}</div></div>
+        <div class="metric"><div class="metric-label">Classrooms</div><div class="metric-value">${p.classrooms_count}</div></div>
+        <div class="metric"><div class="metric-label">Locked slots</div><div class="metric-value">${p.locks_count}</div></div>
+      `;
+
+      $("predWarnings").innerHTML = (data.warnings || []).length
+        ? `<div class="status-line warn" style="display:block;margin-bottom:12px;"><strong>Notes</strong><ul style="margin:4px 0 0 18px;padding:0;">${data.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>`
+        : "";
+
+      $("sheetMappingsArea").innerHTML = (data.sheets || []).map((sh) => {
+        const colOpts = (selected) => `<option value="">Ignore</option>` + sh.columns.map((c) =>
+          `<option value="${esc(c)}" ${c === selected ? "selected" : ""}>${esc(c)}</option>`
+        ).join("");
+        const mappedFields = ROLES.filter((r) => sh.detected_mapping[r] || ["section", "name", "faculty", "hours", "rooms"].includes(r));
+        return `
+          <div style="border-top:1px solid var(--rule);padding:12px 0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+              <strong>${esc(sh.sheet_name)}</strong>
+              <span class="tag spruce">${esc(sh.role)}, ${sh.rows} rows</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+              ${mappedFields.map((r) => `
+                <div class="field" style="margin:0;">
+                  <label>${esc(r.replace(/_/g, " "))}</label>
+                  <select class="map-sel" data-sheet="${esc(sh.sheet_name)}" data-role="${esc(r)}">${colOpts(sh.detected_mapping[r] || "")}</select>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      $("predSectionsTable").innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>Section</th><th>Room</th><th>Courses</th><th>Labs</th><th>Assigned</th><th>Free</th></tr></thead>
+          <tbody>
+            ${p.sections.map((s) => `
+              <tr>
+                <td><strong>${esc(s.id)}</strong></td>
+                <td>${esc(s.classroom)}</td>
+                <td>${s.courses_count}</td>
+                <td>${s.labs_count}</td>
+                <td>${s.assigned_hours} / ${s.total_slots}</td>
+                <td>${s.overflow > 0 ? `<span class="tag err">+${s.overflow} over</span>` : `<span class="tag ok">${s.free_hours} free</span>`}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      $("predFacultyTable").innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>Faculty</th><th>Hours</th><th>Free</th><th>Max/day</th><th>Sections</th></tr></thead>
+          <tbody>
+            ${p.faculty.map((f) => `
+              <tr>
+                <td><strong>${esc(f.name)}</strong>${f.phone ? `<div style="font-size:11px;color:var(--ink-muted);">${esc(f.phone)} ${esc(f.cabin)}</div>` : ""}</td>
+                <td>${f.weekly_hours}</td>
+                <td>${f.free_hours_per_week}</td>
+                <td>${f.recommended_max_per_day}</td>
+                <td>${esc(f.sections.join(", ") || "-")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      $("predRoomsArea").innerHTML = [
+        ...p.labs.map((r) => `<span class="tag spruce">${esc(r.id)} (lab, ${r.capacity})</span>`),
+        ...p.classrooms.map((r) => `<span class="tag">${esc(r.id)} (room, ${r.capacity})</span>`),
+      ].join("") || `<span class="lead">No rooms detected.</span>`;
+    }
+
+    function collectMappingOverrides() {
+      const overrides = {};
+      document.querySelectorAll(".map-sel").forEach((sel) => {
+        const sh = sel.dataset.sheet;
+        overrides[sh] = overrides[sh] || {};
+        overrides[sh][sel.dataset.role] = sel.value;
+      });
+      return overrides;
+    }
+
+    async function runGenerate() {
+      if (!state.config.sections.length) {
+        setBanner("warn", "No classes loaded. Import a CSV or Excel file first.");
+        switchTab("upload");
+        return;
+      }
+      const btn = $("btnGenerate");
+      btn.disabled = true;
+      btn.textContent = "Solving...";
+      setBanner("info", "Running CP-SAT solver...");
+
+      state.config.preferences = {
+        ...state.config.preferences,
+        max_same_theory_per_day: Number($("prefMaxTheory").value) || 1,
+        avoid_same_day_multiple_labs: $("prefAvoidMultiLab").checked,
+        balance_faculty_workload: $("prefBalanceWorkload").checked,
+        avoid_back_to_back_heavy_days: $("prefAvoidConsecHeavy").checked,
+        avoid_consecutive_classes: $("prefAvoidConsecClasses").checked,
+        strict_lab_windows: $("prefStrictLabWin").checked,
+        no_saturday_labs: $("prefNoSatLabs").checked,
+        max_one_lab_per_section_day: $("prefMaxOneLabSec").checked,
+        core_theory_once_per_day: $("prefTheoryOnceDay").checked,
+        avoid_saturday_theory: $("prefAvoidSatTheory").checked,
+        lab_start_periods: $("prefLabStarts").value.split(",").map((x) => Number(x.trim())).filter(Boolean),
+        time_limit_seconds: Number($("prefTimeLimit").value) || 30,
+      };
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state.config),
+        });
+        const data = await res.json();
+        if (!res.ok) { setBanner("err", data.detail || "Solver failed."); return; }
+        applySolverResult(data);
+        if (state.activeTab === "upload") switchTab("timetables");
+      } catch (e) {
+        setBanner("err", "Network error: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate timetable";
+      }
+    }
+
+    function applySolverResult(data) {
+      state.result = data;
+      if (data.status === "OPTIMAL" || data.status === "FEASIBLE") {
+        setBanner("ok", data.message, `
+          <span class="tag ok">${esc(data.status)}</span>
+          <span class="tag">${data.solve_time_sec}s</span>
+          <span class="tag ${data.clash_count === 0 ? "ok" : "err"}">${data.clash_count} clashes</span>
+        `);
+        renderStats();
+        populateEntitySelect();
+        renderActiveView();
+        renderVerificationReport();
+      } else if (data.status === "EMPTY") {
+        setBanner("info", data.message);
+        renderStats();
+        renderVerificationReport();
+      } else {
+        const issueHtml = (data.issues || []).map((i) => `<li>${esc(i)}</li>`).join("");
+        setBanner("err", data.message, `<span class="tag err">${esc(data.status)}</span>`);
+        $("timetableContainer").innerHTML = `<div class="status-line err" style="display:block;"><strong>Solver notes</strong><ul style="margin:6px 0 0 18px;">${issueHtml}</ul></div>`;
+        $("courseLegendCard").classList.add("hidden");
+      }
+    }
+
+    function renderStats() {
+      const st = state.result?.stats;
+      if (!st) return;
+      const avgP = state.result?.audit?.avg_pressure_score ?? 0;
+      $("statsRow").innerHTML = `
+        <div class="metric"><div class="metric-label">Classes</div><div class="metric-value">${st.total_sections}</div></div>
+        <div class="metric"><div class="metric-label">Faculty</div><div class="metric-value">${st.total_faculty}</div></div>
+        <div class="metric"><div class="metric-label">Rooms and labs</div><div class="metric-value">${st.total_rooms_used}</div></div>
+        <div class="metric"><div class="metric-label">Locked slots</div><div class="metric-value">${st.total_locked_cells}</div></div>
+        <div class="metric"><div class="metric-label">Solve time</div><div class="metric-value">${state.result.solve_time_sec}s</div></div>
+        <div class="metric"><div class="metric-label">Avg pressure</div><div class="metric-value">${avgP}</div></div>
+      `;
+    }
+
+    function populateEntitySelect() {
+      const r = state.result;
+      if (!r || !r.sections) return;
+      let opts = [];
+      if (state.view === "class") {
+        opts = r.sections.map((s) => {
+          const fh = r.audit?.section_free_hours?.[s.id] ?? 0;
+          return { value: s.id, label: `${s.label} (${s.classroom}, ${fh} free)` };
+        });
+      } else if (state.view === "faculty") {
+        opts = Object.keys(r.faculty_views).map((f) => ({ value: f, label: `${f} (${r.faculty_load[f]} hrs)` }));
+      } else {
+        opts = Object.keys(r.room_views).map((rm) => {
+          const t = r.room_meta?.[rm]?.type === "lab" ? "lab" : "room";
+          return { value: rm, label: `${rm} (${t}, ${r.room_load[rm]} hrs)` };
+        });
+      }
+      if (!opts.some((o) => o.value === state.selectedEntity)) state.selectedEntity = opts[0]?.value || "";
+      $("entitySelect").innerHTML = opts.map((o) => `<option value="${esc(o.value)}" ${o.value === state.selectedEntity ? "selected" : ""}>${esc(o.label)}</option>`).join("");
+    }
+
+    function renderActiveView() {
+      const r = state.result;
+      if (!r || !r.sections || !r.sections.length) return;
+      const timeline = r.bell.timeline;
+      const days = r.days;
+      const ent = state.selectedEntity;
+
+      let grid = null, metaTitle = "", metaTags = "", printTitle = "", metaRight = "";
+      if (state.view === "class") {
+        const sec = r.sections.find((s) => s.id === ent);
+        if (!sec) return;
+        grid = sec.grid;
+        const fh = r.audit?.section_free_hours?.[sec.id] ?? 0;
+        const totHrs = sec.courses.reduce((a, c) => a + Number(c.hours_per_week), 0);
+        metaTitle = sec.label;
+        metaTags = `<span class="tag spruce">Room ${esc(sec.classroom)}</span><span class="tag">${totHrs} assigned hrs</span><span class="tag ok">${fh} free hrs</span>`;
+        printTitle = `Class timetable: ${sec.label}`;
+        metaRight = `Classroom: ${sec.classroom} | Weekly hours: ${totHrs}`;
+        $("courseLegendCard").classList.remove("hidden");
+        $("courseLegendSub").textContent = `${totHrs} weekly hours across ${sec.courses.length} entries.`;
+        $("courseLegendTable").innerHTML = `<table class="data-table"><thead><tr><th>Code</th><th>Course name</th><th>Kind</th><th>Faculty</th><th>Room</th><th>Hours</th></tr></thead><tbody>` +
+          sec.courses.map((c) => `<tr><td><strong>${esc(c.code)}</strong></td><td>${esc(c.name)}</td><td>${esc(c.kind)}</td><td>${esc((c.faculty || []).join(", ") || "-")}</td><td>${esc((c.room_choices || []).map((g) => g.join(" + ")).join(" / "))}</td><td>${c.hours_per_week}</td></tr>`).join("") +
+          `</tbody></table>`;
+      } else if (state.view === "faculty") {
+        grid = r.faculty_views[ent];
+        const load = r.faculty_load[ent] || 0;
+        const free = days.length * r.bell.periods.length - load;
+        metaTitle = ent;
+        metaTags = `<span class="tag spruce">${load} teaching hrs</span><span class="tag ok">${free} free hrs</span>`;
+        printTitle = `Faculty timetable: ${ent}`;
+        metaRight = `Weekly load: ${load} hours`;
+        $("courseLegendCard").classList.add("hidden");
+      } else {
+        grid = r.room_views[ent];
+        const load = r.room_load[ent] || 0;
+        const cap = days.length * r.bell.periods.length;
+        metaTitle = ent;
+        metaTags = `<span class="tag spruce">${load} / ${cap} hrs used</span><span class="tag ok">${cap - load} free hrs</span>`;
+        printTitle = `Room timetable: ${ent}`;
+        metaRight = `Utilization: ${load} of ${cap} hours`;
+        $("courseLegendCard").classList.add("hidden");
+      }
+
+      const inst = state.config.meta?.institution || "Cadence";
+      const dept = state.config.meta?.department || "";
+      const acad = state.config.meta?.academic_year || "";
+      $("printHeader").innerHTML = `
+        <h2>${esc(inst)}</h2>
+        <div class="ph-sub">${esc(dept)}${acad ? " | Academic year " + esc(acad) : ""}</div>
+        <div class="ph-row">
+          <span>${esc(printTitle)}</span>
+          <span>${esc(metaRight)}</span>
+        </div>
+      `;
+      $("gridMeta").innerHTML = `<div class="ledger-title">${esc(metaTitle)}</div><div class="ledger-detail">${metaTags}</div>`;
+
+      const lockSvg = `<svg class="lock-mark" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
+      let html = `<table class="tt"><thead><tr><th class="day-col">Day</th>`;
+      timeline.forEach((t) => {
+        if (t.kind === "break") {
+          const shortLbl = t.label.length > 6 ? t.label.slice(0, 5) : t.label;
+          html += `<th class="break-col">${esc(shortLbl)}</th>`;
+        } else {
+          html += `<th>${esc(t.label)}<span class="t-range">${esc(t.start)}<br>${esc(t.end)}</span></th>`;
+        }
+      });
+      html += `</tr></thead><tbody>`;
+
+      function sameBlock(a, b) {
+        if (!a || !b) return false;
+        if (a.course !== b.course || a.kind !== b.kind) return false;
+        if (state.view === "class") return true;
+        return a.section === b.section;
+      }
+
+      days.forEach((d, dIdx) => {
+        html += `<tr><th class="day-col">${esc(d)}</th>`;
+        for (let i = 0; i < timeline.length; i++) {
+          const t = timeline[i];
+          if (t.kind === "break") {
+            if (dIdx === 0) {
+              const letters = t.label.toUpperCase().split("").join("<br>");
+              html += `<td class="break-cell" rowspan="${days.length}"><div class="break-vert">${letters}<span>${t.duration_min}m</span></div></td>`;
+            }
+            continue;
+          }
+          const p = t.period;
+          const cell = grid?.[d]?.[p];
+          if (!cell) {
+            html += `<td class="slot empty">Free</td>`;
+            continue;
+          }
+
+          let span = 1;
+          while (i + span < timeline.length && timeline[i + span].kind === "period") {
+            const nxt = grid?.[d]?.[timeline[i + span].period];
+            if (sameBlock(cell, nxt)) span++;
+            else break;
+          }
+
+          const cls = "kind-" + (cell.kind || "theory") + (span > 1 ? " merged" : "");
+          const lock = cell.locked ? lockSvg : "";
+          let title = "", sub = "", roomBadge = "";
+          if (state.view === "class") {
+            title = cell.course;
+            const maxFac = span >= 3 ? 6 : span === 2 ? 3 : 2;
+            const facs = cell.faculty || [];
+            sub = facs.slice(0, maxFac).join(", ") + (facs.length > maxFac ? ` +${facs.length - maxFac}` : "");
+            if (cell.kind === "lab" && cell.rooms?.length) {
+              roomBadge = `<div class="slot-room">${esc(cell.rooms.join(", "))}</div>`;
+            }
+          } else if (state.view === "faculty") {
+            title = cell.course;
+            sub = cell.section;
+            if (cell.rooms?.length) roomBadge = `<div class="slot-room">${esc(cell.rooms.join(", "))}</div>`;
+          } else {
+            title = cell.section;
+            sub = `${cell.course}${cell.faculty?.length ? ", " + cell.faculty.slice(0, span >= 2 ? 3 : 2).join(", ") : ""}`;
+          }
+
+          const clk = state.view === "class" ? `onclick="toggleLockCell('${esc(ent)}','${esc(d)}',${p},'${esc(cell.course)}')"` : "";
+          html += `<td class="slot ${cls}" colspan="${span}" ${clk} title="${esc(cell.name || title)}">${lock}<div class="slot-title">${esc(title)}</div>${sub ? `<div class="slot-meta">${esc(sub)}</div>` : ""}${roomBadge}</td>`;
+          i += span - 1;
+        }
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      $("timetableContainer").innerHTML = html;
+    }
+
+    window.toggleLockCell = (secId, day, period, course) => {
+      pushHistory();
+      const locks = state.config.locked_slots || [];
+      const idx = locks.findIndex((lk) => (lk.section === secId || lk.section === "ALL") && lk.day === day && Number(lk.period) === Number(period));
+      if (idx >= 0) {
+        if (locks[idx].section === "ALL") { alert(`Globally locked for ${locks[idx].course}. Edit in Constraints.`); return; }
+        locks.splice(idx, 1);
+      } else {
+        locks.push({ section: secId, day, period: Number(period), course, reason: "Pinned" });
+      }
+      renderConstraintsTab();
+      runGenerate();
+    };
+
+    function renderVerificationReport() {
+      const audit = state.result?.audit;
+      if (!audit) {
+        $("verifyBanner").className = "status-line";
+        $("verifyBanner").innerHTML = "<span>Generate a timetable to run the verification checks.</span>";
+        $("auditChecksGrid").innerHTML = "";
+        $("roomReportTable").innerHTML = "";
+        $("facultyReportTable").innerHTML = "";
+        $("freeFinderResult").innerHTML = "";
+        return;
+      }
+
+      $("verifyBanner").className = "status-line " + (audit.all_passed ? "ok" : "warn");
+      $("verifyBanner").innerHTML = `
+        <span><strong>${audit.all_passed ? "All checks passed" : "Review suggested"}</strong> — ${audit.passed_checks} of ${audit.total_checks} checks passed across ${audit.total_slot_assignments} scheduled periods.</span>
+        <span class="status-tags">
+          <span class="tag spruce">Average pressure ${audit.avg_pressure_score ?? 0}/100</span>
+          <span class="tag ${audit.all_passed ? "ok" : "warn"}">${audit.all_passed ? "Zero clashes" : "See flagged items"}</span>
+        </span>
+      `;
+
+      $("auditChecksGrid").innerHTML = audit.checks.map((ck) => `
+        <div class="audit-item ${ck.passed ? "" : "fail"}">
+          <h4><span>${esc(ck.title)}</span><span class="tag ${ck.passed ? "ok" : "err"}">${ck.passed ? "Pass" : ck.issues.length + " flagged"}</span></h4>
+          <div class="detail">${ck.passed ? "No conflicts detected." : ck.issues.slice(0, 5).map((i) => esc(i)).join("<br>")}</div>
+        </div>
+      `).join("");
+
+      const days = state.result.days || [];
+      const periods = state.result.bell.periods || [];
+      $("ffDay").innerHTML = days.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      $("ffPeriod").innerHTML = periods.map((p) => `<option value="${p.period}">P${p.period} (${esc(p.range)})</option>`).join("");
+      renderFreeFinder();
+
+      $("roomReportTable").innerHTML = `<table class="data-table"><thead><tr><th>Room or lab</th><th>Type</th><th>Used</th><th>Capacity</th><th>Sections</th><th style="min-width:150px;">Utilization</th></tr></thead><tbody>` +
+        audit.room_report.map((r) => `<tr><td><strong>${esc(r.room)}</strong></td><td>${esc(r.type)}</td><td>${r.hours_used}</td><td>${r.capacity_hours}</td><td>${r.sections_count}</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="util-track"><div style="width:${Math.min(100, r.utilization_pct)}%;"></div></div><span style="font-size:12px;min-width:36px;">${r.utilization_pct}%</span></div></td></tr>`).join("") +
+        `</tbody></table>`;
+
+      $("facultyReportTable").innerHTML = `<table class="data-table"><thead><tr><th>Faculty</th><th>Total</th><th>Peak</th><th>Consec heavy</th><th>Back-to-back</th>${days.map((d) => `<th style="text-align:center;">${esc(d)}</th>`).join("")}<th>Pressure</th></tr></thead><tbody>` +
+        audit.faculty_report.map((f) => {
+          const pCls = f.pressure_label === "Low" ? "ok" : (f.pressure_label === "Moderate" ? "warn" : "err");
+          return `<tr><td><strong>${esc(f.faculty)}</strong></td><td>${f.total_hours}</td><td>${f.peak_day_hours}</td><td style="text-align:center;">${f.consec_heavy_days ?? 0}</td><td style="text-align:center;">${(f.consec_nonlab_pairs ?? 0) + (f.theory_adj_lab ?? 0)}</td>${days.map((d) => `<td style="text-align:center;">${f.daily[d] ?? 0}</td>`).join("")}<td><span class="tag ${pCls}">${esc(f.pressure_label || "Low")} ${f.pressure_score ?? 0}</span></td></tr>`;
+        }).join("") +
+        `</tbody></table>`;
+    }
+
+    function renderFreeFinder() {
+      const fm = state.result?.audit?.free_matrix;
+      if (!fm) return;
+      const d = $("ffDay").value;
+      const p = Number($("ffPeriod").value);
+      const entry = fm[d]?.[p];
+      if (!entry) return;
+      $("freeFinderResult").innerHTML = `
+        <div class="free-col">
+          <h4>Free classes (${entry.free_sections.length})</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            ${entry.free_sections.length ? entry.free_sections.map((s) => `<span class="tag ok">${esc(s)}</span>`).join("") : `<span class="lead">All classes occupied.</span>`}
+          </div>
+        </div>
+        <div class="free-col">
+          <h4>Free faculty (${entry.free_faculty.length})</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow-y:auto;">
+            ${entry.free_faculty.length ? entry.free_faculty.map((f) => `<span class="tag spruce">${esc(f)}</span>`).join("") : `<span class="lead">All faculty teaching.</span>`}
+          </div>
+        </div>
+        <div class="free-col">
+          <h4>Free rooms and labs (${entry.free_rooms.length})</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow-y:auto;">
+            ${entry.free_rooms.length ? entry.free_rooms.map((rm) => `<span class="tag">${esc(rm)}</span>`).join("") : `<span class="lead">All rooms occupied.</span>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConstraintsTab() {
+      const secs = state.config.sections.map((s) => s.id);
+      const days = state.config.bell_schedule.days;
+      const numP = Number(state.config.bell_schedule.num_periods);
+      const courses = allCourseCodes();
+      const facs = allFacultyList();
+
+      $("lkSection").innerHTML = `<option value="ALL">All sections</option>` + secs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      $("lkDay").innerHTML = days.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      $("lkPeriod").innerHTML = Array.from({ length: numP }, (_, i) => `<option value="${i + 1}">P${i + 1}</option>`).join("");
+      $("lkCourse").innerHTML = courses.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      $("locksTbody").innerHTML = (state.config.locked_slots || []).map((lk, i) => `
+        <tr><td>${esc(lk.section)}</td><td>${esc(lk.day)}</td><td>P${lk.period}</td><td><strong>${esc(lk.course)}</strong></td><td style="text-align:right;"><button class="danger sm" onclick="removeLock(${i})">Remove</button></td></tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--ink-muted);">No locked slots.</td></tr>`;
+
+      $("frFaculty").innerHTML = facs.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+      $("frSection").innerHTML = secs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      $("frCourse").innerHTML = courses.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      $("frDay").innerHTML = `<option value="ALL">All days</option>` + days.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      $("frPeriod").innerHTML = `<option value="ALL">All periods</option>` + Array.from({ length: numP }, (_, i) => `<option value="${i + 1}">P${i + 1}</option>`).join("");
+      updateRuleFields();
+
+      $("rulesTbody").innerHTML = (state.config.faculty_rules || []).map((r, i) => {
+        let desc = "";
+        if (r.type === "max_hours_per_day") desc = `${r.faculty}: max ${r.value} hrs/day`;
+        else if (r.type === "unavailable") desc = `${r.faculty} unavailable on ${r.day}, ${r.period === "ALL" ? "all periods" : "P" + r.period}`;
+        else if (r.type === "prefer_period") desc = `${r.section} ${r.course} prefers P${r.period}`;
+        else if (r.type === "force_period") desc = `${r.section} ${r.course} fixed at P${r.period}`;
+        return `<tr><td><span class="tag spruce">${esc(r.type.replace(/_/g, " "))}</span></td><td>${esc(desc)}</td><td style="text-align:right;"><button class="danger sm" onclick="removeRule(${i})">Remove</button></td></tr>`;
+      }).join("") || `<tr><td colspan="3" style="color:var(--ink-muted);">No custom rules added.</td></tr>`;
+    }
+
+    function updateRuleFields() {
+      const t = $("frType").value;
+      $("frValWrap").classList.toggle("hidden", t !== "max_hours_per_day");
+      $("frSecWrap").classList.toggle("hidden", t === "max_hours_per_day" || t === "unavailable");
+      $("frCourseWrap").classList.toggle("hidden", t === "max_hours_per_day" || t === "unavailable");
+      $("frDayWrap").classList.toggle("hidden", t === "max_hours_per_day");
+      $("frPeriodWrap").classList.toggle("hidden", t === "max_hours_per_day");
+      $("frFaculty").closest(".field").classList.toggle("hidden", t === "force_period" || t === "prefer_period");
+    }
+    window.removeLock = (i) => { state.config.locked_slots.splice(i, 1); renderConstraintsTab(); };
+    window.removeRule = (i) => { state.config.faculty_rules.splice(i, 1); renderConstraintsTab(); };
+
+    function renderSectionsTab() {
+      const secs = state.config.sections;
+      if (!secs.some((s) => s.id === state.editSectionId)) state.editSectionId = secs[0]?.id || "";
+      $("editSectionSelect").innerHTML = secs.map((s) => `<option value="${esc(s.id)}" ${s.id === state.editSectionId ? "selected" : ""}>${esc(s.label)} (${esc(s.classroom)})</option>`).join("");
+      const sec = secs.find((s) => s.id === state.editSectionId);
+      const maxSlots = state.config.bell_schedule.days.length * Number(state.config.bell_schedule.num_periods);
+      if (!sec) {
+        $("sectionHoursPill").textContent = "0 classes";
+        $("sectionFreePill").textContent = "";
+        $("coursesEditTbody").innerHTML = `<tr><td colspan="8" style="color:var(--ink-muted);text-align:center;padding:18px;">No sections loaded. Import a sheet or add a section.</td></tr>`;
+        renderFacultyDirectory();
+        return;
+      }
+      const tot = sec.courses.reduce((a, c) => a + Number(c.hours_per_week || 0), 0);
+      const free = maxSlots - tot;
+      $("sectionHoursPill").textContent = `${tot} of ${maxSlots} hrs`;
+      $("sectionFreePill").textContent = free >= 0 ? `${free} free` : `${-free} over`;
+      $("sectionFreePill").className = "tag " + (free >= 0 ? "ok" : "err");
+      $("coursesEditTbody").innerHTML = sec.courses.map((c, idx) => `
+        <tr>
+          <td><strong>${esc(c.code)}</strong></td>
+          <td>${esc(c.name)}</td>
+          <td>${esc(c.kind)}</td>
+          <td><input type="number" min="0" max="15" value="${c.hours_per_week}" style="width:60px;" onchange="updateCourseField(${idx},'hours_per_week',Number(this.value))" /></td>
+          <td><input type="number" min="1" max="5" value="${c.block_size || 1}" style="width:52px;" onchange="updateCourseField(${idx},'block_size',Number(this.value))" /></td>
+          <td><input type="text" value="${esc((c.faculty || []).join(', '))}" style="width:100%;min-width:140px;" onchange="updateCourseFaculty(${idx},this.value)" /></td>
+          <td><input type="text" value="${esc((c.room_choices || []).map((g) => g.join('+')).join(' | '))}" style="width:100%;min-width:120px;" onchange="updateCourseRooms(${idx},this.value)" /></td>
+          <td><button class="danger sm" onclick="removeCourse(${idx})">Remove</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" style="color:var(--ink-muted);text-align:center;padding:12px;">No courses in this section.</td></tr>`;
+      renderFacultyDirectory();
+    }
+
+    function renderFacultyDirectory() {
+      ensureFacultyDirectory();
+      const dir = [...state.config.faculty_directory].sort((a, b) => a.name.localeCompare(b.name));
+      $("facDirCount").textContent = dir.length;
+      const selSet = new Set(($("ncFaculty")?.value || "").split(",").map((s) => s.trim()).filter(Boolean));
+      $("facPickerChips").innerHTML = dir.map((f) => `<span class="fac-chip ${selSet.has(f.name) ? "selected" : ""}" onclick="togglePickerFaculty('${esc(f.name).replace(/'/g, "\\'")}')">${esc(f.name)}</span>`).join("") || `<span class="lead">Added or imported faculty appear here.</span>`;
+      $("facDirTbody").innerHTML = dir.map((f, i) => `<tr><td>${i + 1}</td><td><strong>${esc(f.name)}</strong></td><td>${esc(f.phone || "-")}</td><td>${esc(f.cabin || "-")}</td><td style="text-align:right;"><button class="danger sm" onclick="removeDirFac('${esc(f.name).replace(/'/g, "\\'")}')">Remove</button></td></tr>`).join("");
+    }
+    window.togglePickerFaculty = (name) => {
+      const inp = $("ncFaculty");
+      const cur = inp.value.split(",").map((s) => s.trim()).filter(Boolean);
+      const i = cur.indexOf(name);
+      if (i >= 0) cur.splice(i, 1); else cur.push(name);
+      inp.value = cur.join(", ");
+      renderFacultyDirectory();
+    };
+    window.removeDirFac = (name) => { state.config.faculty_directory = state.config.faculty_directory.filter((f) => f.name !== name); renderFacultyDirectory(); renderConstraintsTab(); };
+    window.updateCourseField = (i, k, v) => { state.config.sections.find((s) => s.id === state.editSectionId).courses[i][k] = v; renderSectionsTab(); };
+    window.updateCourseFaculty = (i, v) => { state.config.sections.find((s) => s.id === state.editSectionId).courses[i].faculty = v.split(",").map((x) => x.trim()).filter(Boolean); renderConstraintsTab(); };
+    window.updateCourseRooms = (i, v) => { state.config.sections.find((s) => s.id === state.editSectionId).courses[i].room_choices = v.split("|").map((g) => g.split("+").map((r) => r.trim()).filter(Boolean)).filter((g) => g.length); };
+    window.removeCourse = (i) => { state.config.sections.find((s) => s.id === state.editSectionId).courses.splice(i, 1); renderSectionsTab(); };
+
+    async function sendNaturalCommand(textOverride) {
+      const cmd = (textOverride ?? $("cmdInput").value).trim();
+      if (!cmd) return;
+      if (!state.config.sections.length) {
+        showCmdLog("warn", ["Import a CSV or Excel sheet first so faculty, classes, and subjects are known."]);
+        return;
+      }
+      $("btnSendCmd").disabled = true;
+      $("btnSendCmd").textContent = "Applying...";
+      try {
+        const res = await fetch("/api/command", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ command: cmd, config: state.config }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showCmdLog("warn", [`<strong>Unrecognized command:</strong> ${esc(cmd)}`, ...(data.warnings || []).map(esc)]);
+          return;
+        }
+        pushHistory();
+        state.config = data.config;
+        syncHeaderAndForms();
+        if (data.result) applySolverResult(data.result);
+        showCmdLog(data.result?.clash_count === 0 ? "ok" : "err", [
+          `<strong>Applied (${esc(data.engine)}):</strong> ${esc(cmd)}`,
+          ...(data.summaries || []).map((s) => esc(s)),
+        ]);
+        $("cmdInput").value = "";
+      } finally {
+        $("btnSendCmd").disabled = false;
+        $("btnSendCmd").textContent = "Apply change";
+      }
+    }
+
+    function setupVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const mic = $("btnMic");
+      if (!SR) { mic.addEventListener("click", () => showCmdLog("warn", ["Voice input requires Chrome or Edge."])); return; }
+      const rec = new SR();
+      rec.lang = "en-IN";
+      rec.interimResults = true;
+      let listening = false;
+      rec.onstart = () => { listening = true; mic.classList.add("listening"); };
+      rec.onresult = (e) => {
+        let t = "", fin = false;
+        for (let i = e.resultIndex; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
+        $("cmdInput").value = t.trim();
+        if (fin && t.trim()) sendNaturalCommand(t.trim());
+      };
+      rec.onend = () => { listening = false; mic.classList.remove("listening"); };
+      mic.addEventListener("click", () => listening ? rec.stop() : rec.start());
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("#viewSwitch button").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("#viewSwitch button").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      state.view = b.dataset.view;
+      populateEntitySelect();
+      renderActiveView();
+    }));
+    $("entitySelect").addEventListener("change", (e) => { state.selectedEntity = e.target.value; renderActiveView(); });
+    $("ffDay").addEventListener("change", renderFreeFinder);
+    $("ffPeriod").addEventListener("change", renderFreeFinder);
+
+    const dz = $("dropzone");
+    const fi = $("smartFileInput");
+    dz.addEventListener("click", () => fi.click());
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault(); dz.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handleSmartUpload(e.dataTransfer.files[0]);
+    });
+    fi.addEventListener("change", (e) => { if (e.target.files[0]) handleSmartUpload(e.target.files[0]); e.target.value = ""; });
+
+    $("btnAnalyzePaste").addEventListener("click", () => {
+      const txt = $("pasteBox").value.trim();
+      if (!txt) return alert("Paste CSV or Excel rows first.");
+      handleSmartPaste(txt);
+    });
+    $("btnReapplyMapping").addEventListener("click", () => {
+      const ov = collectMappingOverrides();
+      if (state.lastUploadFile) handleSmartUpload(state.lastUploadFile, ov);
+      else if (state.lastPasteText) handleSmartPaste(state.lastPasteText, ov);
+    });
+    $("btnConfirmGenerate").addEventListener("click", async () => { await runGenerate(); switchTab("verify"); });
+    $("btnDownloadTemplate").addEventListener("click", () => {
+      const csv = "Year,Section,Subject,Faculty,Hours,Type,Room\nII,A,Subject 1,Dr. Teacher 1,4,Theory,Room 101\nII,A,Subject 1 Lab,Dr. Teacher 1; Ms. Teacher 2,3,Lab,Lab 1\n";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "timetable_template.csv";
+      a.click();
+    });
+
+    $("btnGenerate").addEventListener("click", runGenerate);
+    $("btnPrint").addEventListener("click", () => window.print());
+    $("btnClearAll").addEventListener("click", () => { if (confirm("Clear all data and start with an empty workspace?")) loadCleanWorkspace(); });
+    $("btnExportJson").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state.config, null, 2)], { type: "application/json" }));
+      a.download = "timetable_config.json";
+      a.click();
+    });
+    $("btnImportJson").addEventListener("click", () => $("fileImportJson").click());
+    $("fileImportJson").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      state.config = JSON.parse(await f.text());
+      state.editSectionId = state.config.sections[0]?.id || "";
+      syncHeaderAndForms();
+      await runGenerate();
+      e.target.value = "";
+    });
+
+    $("btnSendCmd").addEventListener("click", () => sendNaturalCommand());
+    $("cmdInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendNaturalCommand(); } });
+    $("btnUndo").addEventListener("click", async () => {
+      if (!state.history.length) return;
+      state.config = JSON.parse(state.history.pop());
+      $("btnUndo").disabled = state.history.length === 0;
+      syncHeaderAndForms();
+      if (state.config.sections.length) await runGenerate();
+    });
+    setupVoice();
+
+    $("btnAddBreak").addEventListener("click", () => {
+      state.config.bell_schedule.breaks.push({ after_period: Number($("newBreakAfter").value), label: $("newBreakLabel").value.trim() || "Break", duration_min: Number($("newBreakDur").value) || 15 });
+      state.config.bell_schedule.breaks.sort((a, b) => a.after_period - b.after_period);
+      renderBreaks(); previewBellSchedule();
+    });
+    $("btnApplyBell").addEventListener("click", () => {
+      state.config.meta.institution = $("bellInstitution").value.trim();
+      state.config.meta.department = $("bellDepartment").value.trim();
+      state.config.bell_schedule.start_time = $("bellStart").value;
+      state.config.bell_schedule.period_duration_min = Number($("bellDuration").value);
+      state.config.bell_schedule.num_periods = Number($("bellPeriods").value);
+      state.config.bell_schedule.days = $("bellDays").value.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+      syncHeaderAndForms();
+      setBanner("info", "Working hours updated. Generate the timetable to re-solve.");
+    });
+
+    $("frType").addEventListener("change", updateRuleFields);
+    $("btnAddLock").addEventListener("click", () => {
+      state.config.locked_slots.push({ section: $("lkSection").value, day: $("lkDay").value, period: Number($("lkPeriod").value), course: $("lkCourse").value, reason: "Manual lock" });
+      renderConstraintsTab();
+    });
+    $("btnAddRule").addEventListener("click", () => {
+      const t = $("frType").value, rule = { type: t };
+      if (t === "max_hours_per_day") { rule.faculty = $("frFaculty").value; rule.value = Number($("frValue").value) || 4; }
+      else if (t === "unavailable") { rule.faculty = $("frFaculty").value; rule.day = $("frDay").value; rule.period = $("frPeriod").value === "ALL" ? "ALL" : Number($("frPeriod").value); }
+      else { rule.section = $("frSection").value; rule.course = $("frCourse").value; rule.day = $("frDay").value; rule.period = $("frPeriod").value === "ALL" ? 1 : Number($("frPeriod").value); }
+      state.config.faculty_rules.push(rule);
+      renderConstraintsTab();
+    });
+
+    $("editSectionSelect").addEventListener("change", (e) => { state.editSectionId = e.target.value; renderSectionsTab(); });
+    $("btnAddSection").addEventListener("click", () => {
+      const id = prompt("Section or class name:"); if (!id) return;
+      const room = prompt("Default classroom:", `Room-${id.trim()}`) || `Room-${id.trim()}`;
+      state.config.sections.push({ id: id.trim(), label: id.trim(), classroom: room.trim(), advisors: [], courses: [] });
+      if (!state.config.rooms.some((r) => r.id === room.trim())) state.config.rooms.push({ id: room.trim(), type: "classroom", capacity: 65 });
+      state.editSectionId = id.trim();
+      renderSectionsTab(); renderConstraintsTab();
+    });
+    $("btnDeleteSection").addEventListener("click", () => {
+      if (!state.editSectionId) return;
+      state.config.sections = state.config.sections.filter((s) => s.id !== state.editSectionId);
+      state.editSectionId = state.config.sections[0]?.id || "";
+      renderSectionsTab(); renderConstraintsTab();
+    });
+    $("btnAddCourse").addEventListener("click", () => {
+      const sec = state.config.sections.find((s) => s.id === state.editSectionId);
+      if (!sec) return alert("Add a section first.");
+      const code = $("ncCode").value.trim().toUpperCase();
+      if (!code) return alert("Enter a course code.");
+      const rm = $("ncRoom").value.trim() || sec.classroom;
+      sec.courses.push({
+        code, course_code: code, name: $("ncName").value.trim() || code, kind: $("ncKind").value,
+        hours_per_week: Number($("ncHours").value) || 3, block_size: Number($("ncBlock").value) || 1,
+        faculty: $("ncFaculty").value.split(",").map((s) => s.trim()).filter(Boolean),
+        room_choices: rm.split("|").map((g) => g.split("+").map((r) => r.trim()).filter(Boolean)),
+      });
+      $("ncCode").value = ""; $("ncName").value = ""; $("ncFaculty").value = ""; $("ncRoom").value = "";
+      renderSectionsTab(); renderConstraintsTab();
+    });
+    $("ncFaculty").addEventListener("input", renderFacultyDirectory);
+    $("btnAddFaculty").addEventListener("click", () => {
+      const name = $("nfName").value.trim(); if (!name) return;
+      ensureFacultyDirectory();
+      state.config.faculty_directory.push({ name, phone: $("nfPhone").value.trim(), cabin: $("nfCabin").value.trim() });
+      $("nfName").value = ""; $("nfPhone").value = ""; $("nfCabin").value = "";
+      renderFacultyDirectory(); renderConstraintsTab();
+    });
+
+    loadCleanWorkspace();
+  </script>
+</body>
+</html>
