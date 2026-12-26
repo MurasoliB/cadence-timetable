@@ -3,281 +3,383 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cadence — Timetable Manager</title>
+  <title>Cadence — Academic Timetable Manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f7f8f6;
-      --sheet: #ffffff;
-      --ink: #1b2430;
-      --ink-soft: #475560;
-      --ink-muted: #68757f;
-      --rule: #d3d9d5;
-      --rule-strong: #2c3843;
+      --bg-canvas: #f8f9f8;
+      --bg-sidebar: #f1f3f1;
+      --bg-surface: #ffffff;
+      --bg-hover: #eaeeeb;
+      --bg-subtle: #f4f6f4;
 
-      --spruce: #1f5e5b;
-      --spruce-hover: #174947;
-      --spruce-tint: #e8f1f0;
-      --spruce-line: #9abdb9;
+      --border: #d8deda;
+      --border-strong: #26313a;
+      --border-light: #e7ebe8;
 
-      --ochre: #8a5a10;
-      --ochre-tint: #faf2df;
-      --ochre-line: #d4b475;
+      --ink: #141c24;
+      --ink-secondary: #415059;
+      --ink-muted: #5c6b74;
 
-      --moss: #285d3c;
-      --moss-tint: #eaf3ed;
-      --moss-line: #9bc0a8;
+      --accent: #17524e;
+      --accent-hover: #103d3a;
+      --accent-soft: #e6f0ef;
+      --accent-line: #94b8b4;
 
-      --plum: #5c4063;
-      --plum-tint: #f3edf5;
-      --plum-line: #c4b0ca;
+      --ok: #215938;
+      --ok-soft: #e9f3ec;
+      --ok-line: #9bc0a8;
 
-      --brick: #8f2d27;
-      --brick-tint: #faecea;
-      --brick-line: #d99f9a;
+      --warn: #8c5d10;
+      --warn-soft: #fbf3de;
+      --warn-line: #d4b475;
 
+      --err: #8f2d27;
+      --err-soft: #fbeceb;
+      --err-line: #d99f9a;
+
+      --special: #5e4266;
+      --special-soft: #f3ecf5;
+      --special-line: #c4b0ca;
+
+      --sidebar-w: 236px;
+      --header-h: 56px;
+      --radius: 6px;
+      --radius-sm: 4px;
       --font-sans: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    * { box-sizing: border-box; }
-    html { font-size: 14px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
       margin: 0;
-      background: var(--paper);
+      background: var(--bg-canvas);
       color: var(--ink);
       font-family: var(--font-sans);
-      line-height: 1.48;
+      font-size: 14px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     :focus-visible {
-      outline: 2px solid var(--spruce);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* Top utility bar — flat, quiet, architectural */
-    .topbar {
-      background: var(--sheet);
-      border-bottom: 1px solid var(--rule);
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    /* App Shell Layout */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar Rail */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
       position: sticky;
       top: 0;
-      z-index: 30;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
     }
-    .topbar-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 12px 28px;
+    .brand-block {
+      padding: 18px 18px 16px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 11px;
+      border-bottom: 1px solid var(--border-light);
     }
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      flex-wrap: wrap;
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      color: var(--accent);
     }
-    .brand h1 {
+    .brand-name {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
+      line-height: 1;
       color: var(--ink);
     }
-    .brand-context {
-      font-size: 12.5px;
+    .brand-sub {
+      font-size: 11.5px;
       color: var(--ink-muted);
-      border-left: 1px solid var(--rule);
-      padding-left: 14px;
+      margin-top: 3px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 158px;
     }
-    .actions {
+
+    .nav-group {
+      padding: 14px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 0 10px 6px;
+    }
+    .nav-tab {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.12s var(--ease), color 0.12s var(--ease);
+    }
+    .nav-tab svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.78; }
+    .nav-tab:hover { background: var(--bg-hover); color: var(--ink); }
+    .nav-tab.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      font-weight: 600;
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(20, 28, 36, 0.04);
+    }
+    .nav-tab.active svg { opacity: 1; color: var(--accent); }
+    .nav-count {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      color: var(--ink-secondary);
+    }
+    .nav-tab.active .nav-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sidebar-spacer { flex: 1; }
+    .sidebar-foot {
+      padding: 12px 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .engine-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      padding: 4px 6px 8px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .status-dot.ok { background: var(--ok); }
+    .sidebar-util-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
     }
 
-    /* Buttons — flat, disciplined radius */
+    /* Main Column */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-btn { display: none; padding: 6px; }
+    .page-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Buttons */
     button {
       font-family: var(--font-sans);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 4px;
-      border: 1px solid var(--rule);
-      background: var(--sheet);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
       color: var(--ink);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+      transition: background-color 0.12s var(--ease), border-color 0.12s var(--ease), color 0.12s var(--ease);
       white-space: nowrap;
     }
-    button:hover { background: var(--paper); border-color: #aeb8b2; }
-    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    button svg { width: 15px; height: 15px; flex-shrink: 0; }
+    button:hover { background: var(--bg-subtle); border-color: #b7c1bb; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary {
-      background: var(--spruce);
-      border-color: var(--spruce);
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
       font-weight: 600;
     }
-    button.primary:hover { background: var(--spruce-hover); border-color: var(--spruce-hover); }
-    button.quiet {
-      background: transparent;
-      border-color: transparent;
-      color: var(--ink-soft);
-    }
-    button.quiet:hover { background: var(--paper); color: var(--ink); }
-    button.danger {
-      color: var(--brick);
-      border-color: var(--brick-line);
-      background: var(--sheet);
-    }
-    button.danger:hover { background: var(--brick-tint); }
-    button.sm { padding: 4px 9px; font-size: 12px; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.danger { color: var(--err); border-color: var(--err-line); background: var(--bg-surface); }
+    button.danger:hover { background: var(--err-soft); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--ink-secondary); }
+    button.ghost:hover { background: var(--bg-hover); color: var(--ink); }
+    button.sm { padding: 5px 10px; font-size: 12px; }
+    button.icon-sq { width: 32px; height: 32px; padding: 0; }
 
-    /* Primary navigation — single clean rule */
-    .nav-strip {
-      border-top: 1px solid #edf0ee;
-      background: var(--sheet);
-    }
-    .nav-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 0 28px;
-      display: flex;
-      gap: 24px;
-      overflow-x: auto;
-    }
-    .nav-tab {
-      border: none;
-      border-bottom: 2px solid transparent;
-      border-radius: 0;
-      background: transparent;
-      padding: 11px 0;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-muted);
-    }
-    .nav-tab:hover { background: transparent; color: var(--ink); border-bottom-color: var(--rule); }
-    .nav-tab.active {
-      color: var(--spruce);
-      font-weight: 600;
-      border-bottom-color: var(--spruce);
-    }
-
+    /* Content container */
     main {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 22px 28px 64px;
+      padding: 20px 24px 64px;
+      max-width: 1360px;
+      width: 100%;
     }
 
-    /* Inline natural-language command strip */
-    .cmd-strip {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--rule);
-    }
-    .cmd-row {
+    /* Inline Command Line */
+    .cmd-bar {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
-    .cmd-field {
+    .cmd-input-wrap {
       flex: 1;
       min-width: 240px;
       display: flex;
       align-items: center;
-      background: var(--sheet);
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      padding: 0 4px 0 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2px 6px 2px 4px;
+      transition: border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
     }
-    .cmd-field:focus-within {
-      border-color: var(--spruce);
-      box-shadow: 0 0 0 2px rgba(31, 94, 91, 0.14);
+    .cmd-input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(23, 82, 78, 0.12);
     }
     .mic-btn {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       padding: 0;
       border: none;
       background: transparent;
-      color: var(--ink-soft);
-      justify-content: center;
-      border-radius: 3px;
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
     }
-    .mic-btn:hover { background: var(--paper); color: var(--spruce); }
-    .mic-btn.listening {
-      color: var(--brick);
-      background: var(--brick-tint);
-    }
+    .mic-btn:hover { background: var(--bg-subtle); color: var(--accent); }
+    .mic-btn.listening { background: var(--err-soft); color: var(--err); }
     .cmd-input {
       flex: 1;
       border: none;
       background: transparent;
-      padding: 8px 8px;
+      padding: 7px 8px;
       font-size: 13px;
       font-family: var(--font-sans);
       color: var(--ink);
       outline: none;
+      min-width: 0;
     }
-    .cmd-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
+    .cmd-input::placeholder { color: var(--ink-muted); }
+    .kbd {
+      font-size: 11px;
+      font-weight: 500;
       color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      margin-right: 4px;
     }
     .cmd-log {
-      padding: 9px 12px;
-      border-left: 3px solid var(--spruce);
-      background: var(--sheet);
-      border-top: 1px solid var(--rule);
-      border-right: 1px solid var(--rule);
-      border-bottom: 1px solid var(--rule);
+      margin: -6px 0 16px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
       font-size: 12.5px;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
-    .cmd-log.err { border-left-color: var(--brick); background: var(--brick-tint); color: #5f1d18; }
-    .cmd-log.warn { border-left-color: var(--ochre); background: var(--ochre-tint); color: #5e3e0b; }
-    .cmd-log.ok { border-left-color: var(--moss); background: var(--moss-tint); color: #1b432a; }
+    .cmd-log.ok { border-left-color: var(--ok); background: var(--ok-soft); color: #163b25; }
+    .cmd-log.warn { border-left-color: var(--warn); background: var(--warn-soft); color: #5b3d08; }
+    .cmd-log.err { border-left-color: var(--err); background: var(--err-soft); color: #611c17; }
 
-    /* Status strip */
-    .status-line {
-      padding: 10px 14px;
-      margin-bottom: 20px;
-      background: var(--sheet);
-      border: 1px solid var(--rule);
-      border-left: 3px solid var(--spruce);
+    /* Quiet status banner */
+    .status-strip {
+      padding: 9px 14px;
+      margin-bottom: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
       font-size: 13px;
+      color: var(--ink-secondary);
     }
-    .status-line.ok { border-left-color: var(--moss); }
-    .status-line.err { border-left-color: var(--brick); background: var(--brick-tint); color: #5f1d18; }
-    .status-line.warn { border-left-color: var(--ochre); background: var(--ochre-tint); color: #5e3e0b; }
+    .status-strip.ok { border-left: 3px solid var(--ok); color: var(--ink); }
+    .status-strip.err { border-left: 3px solid var(--err); background: var(--err-soft); color: #611c17; }
+    .status-strip.warn { border-left: 3px solid var(--warn); background: var(--warn-soft); color: #5b3d08; }
+    .status-strip.info { border-left: 3px solid var(--accent); }
     .status-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-    /* Quiet inline tags */
+    /* Badges / Tags */
     .tag {
       display: inline-flex;
       align-items: center;
@@ -285,138 +387,169 @@
       font-size: 11.5px;
       font-weight: 500;
       border-radius: 3px;
-      border: 1px solid var(--rule);
-      background: var(--paper);
-      color: var(--ink-soft);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
-    .tag.ok { background: var(--moss-tint); border-color: var(--moss-line); color: var(--moss); }
-    .tag.warn { background: var(--ochre-tint); border-color: var(--ochre-line); color: var(--ochre); }
-    .tag.err { background: var(--brick-tint); border-color: var(--brick-line); color: var(--brick); }
-    .tag.spruce { background: var(--spruce-tint); border-color: var(--spruce-line); color: var(--spruce); }
+    .tag.ok { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok); }
+    .tag.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn); }
+    .tag.err { background: var(--err-soft); border-color: var(--err-line); color: var(--err); }
+    .tag.accent { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
 
-    /* Editorial sections — separated by rules, NOT shadow cards */
+    /* Clean sections */
     .panel {
-      background: var(--sheet);
-      border: 1px solid var(--rule);
-      padding: 22px 24px;
-      margin-bottom: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
     }
     .panel-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .panel h2 {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--ink);
+      letter-spacing: -0.012em;
     }
-    .panel p.lead {
-      margin: 4px 0 0;
+    .lead {
+      margin: 3px 0 0;
       font-size: 13px;
       color: var(--ink-muted);
-      max-width: 72ch;
+      max-width: 68ch;
     }
     .subhead {
-      margin: 18px 0 10px;
-      font-size: 13px;
+      margin: 16px 0 8px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
     }
 
-    /* Compact key-figure strip (tabular numerals, single hairline dividers) */
-    .metrics-bar {
-      display: flex;
-      flex-wrap: wrap;
-      background: var(--sheet);
-      border: 1px solid var(--rule);
+    /* Hairline KPI Row */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
       margin-bottom: 18px;
     }
-    .metric {
-      flex: 1 1 120px;
+    .kpi {
       padding: 12px 16px;
-      border-right: 1px solid var(--rule);
+      border-right: 1px solid var(--border-light);
     }
-    .metric:last-child { border-right: none; }
-    .metric-label { font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
-    .metric-value {
+    .kpi:last-child { border-right: none; }
+    .kpi-label { font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
+    .kpi-val {
       font-size: 20px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
       margin-top: 2px;
+      letter-spacing: -0.02em;
     }
 
-    /* Form controls */
-    select, input[type="text"], input[type="number"], input[type="time"] {
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      color: var(--ink);
-      background: var(--sheet);
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      padding: 6px 9px;
+    /* Upload Desk — two-column calm onboarding */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
     }
-    select:focus, input:focus, textarea:focus {
-      border-color: var(--spruce);
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(31, 94, 91, 0.14);
-    }
-    textarea.paste-box {
-      width: 100%;
-      min-height: 118px;
-      padding: 10px 12px;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--ink);
-      background: var(--paper);
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      resize: vertical;
-    }
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .field label { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
-    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
-    .form-row .field { margin-bottom: 0; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
-
-    /* Dropzone — architectural blueprint desk, calm & clear */
-    .upload-desk {
-      border: 1.5px dashed var(--spruce-line);
-      background: var(--paper);
-      padding: 36px 24px;
+    .dropzone {
+      border: 1.5px dashed var(--accent-line);
+      background: var(--bg-subtle);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       cursor: pointer;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+      min-height: 220px;
+      transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
     }
-    .upload-desk:hover, .upload-desk.dragover {
-      border-color: var(--spruce);
-      background: var(--spruce-tint);
+    .dropzone:hover, .dropzone.dragover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
-    .upload-desk svg { color: var(--spruce); margin-bottom: 8px; }
-    .upload-desk h3 {
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .dropzone h3 {
       margin: 0 0 4px;
       font-family: var(--font-serif);
       font-size: 17px;
       font-weight: 600;
-      color: var(--ink);
     }
-    .upload-desk p {
-      margin: 0;
+    .dropzone p { margin: 0; font-size: 12.5px; color: var(--ink-muted); max-width: 34ch; }
+
+    .paste-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    textarea.paste-box {
+      flex: 1;
+      width: 100%;
+      min-height: 156px;
+      padding: 11px 12px;
+      font-family: var(--font-sans);
       font-size: 12.5px;
-      color: var(--ink-muted);
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+    }
+    textarea.paste-box:focus,
+    select:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="time"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(23, 82, 78, 0.12);
+      background: var(--bg-surface);
     }
 
-    /* Segmented view switch */
+    select, input[type="text"], input[type="number"], input[type="time"] {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--ink-secondary); }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+    .form-row .field { margin-bottom: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+
+    /* Schedule Toolbar & Stepper */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -425,76 +558,73 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .view-tabs {
+    .view-switch {
       display: inline-flex;
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      overflow: hidden;
-      background: var(--sheet);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
     }
-    .view-tabs button {
+    .view-switch button {
       border: none;
-      border-right: 1px solid var(--rule);
-      border-radius: 0;
-      padding: 6px 14px;
-      color: var(--ink-soft);
-      background: var(--sheet);
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 5px 12px;
+      font-size: 12.5px;
+      border-radius: 3px;
     }
-    .view-tabs button:last-child { border-right: none; }
-    .view-tabs button.active {
-      background: var(--spruce);
-      color: #fff;
+    .view-switch button.active {
+      background: var(--bg-surface);
+      color: var(--ink);
       font-weight: 600;
+      box-shadow: 0 1px 2px rgba(20, 28, 36, 0.08);
     }
+    .entity-nav { display: inline-flex; align-items: center; gap: 4px; }
+    .entity-nav select { min-width: 210px; font-weight: 500; }
 
-    /* THE HERO: Architectural Academic Timetable Ledger */
-    .table-wrap { overflow-x: auto; }
-    .ledger-meta {
+    /* THE HERO: Precision Academic Timetable Ledger */
+    .ledger-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
       padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--rule);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
     .ledger-title {
       font-family: var(--font-serif);
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 600;
-      color: var(--ink);
+      letter-spacing: -0.015em;
     }
-    .ledger-detail {
-      font-size: 12.5px;
-      color: var(--ink-soft);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .ledger-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .table-wrap { overflow-x: auto; }
     table.tt {
       width: 100%;
       min-width: 860px;
       border-collapse: collapse;
       table-layout: fixed;
-      background: var(--sheet);
-      border: 1.5px solid var(--rule-strong);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
       font-variant-numeric: tabular-nums;
     }
     table.tt th, table.tt td {
-      border: 1px solid #9aa6a0;
+      border: 1px solid #a2ada7;
       text-align: center;
       vertical-align: middle;
-      padding: 6px 6px;
+      padding: 6px 5px;
     }
     table.tt thead th {
-      background: #eef1ef;
+      background: #eff2f0;
       color: var(--ink);
       font-size: 11.5px;
       font-weight: 600;
       padding: 9px 4px;
-      border-bottom: 1.5px solid var(--rule-strong);
+      border-bottom: 1.5px solid var(--border-strong);
     }
     table.tt thead th .t-range {
       display: block;
@@ -506,90 +636,70 @@
     }
     table.tt th.day-col {
       width: 68px;
-      background: #eef1ef;
+      background: #eff2f0;
       font-weight: 700;
       font-size: 11.5px;
       letter-spacing: 0.04em;
-      color: var(--ink);
-      border-right: 1.5px solid var(--rule-strong);
+      border-right: 1.5px solid var(--border-strong);
     }
     table.tt th.break-col,
     table.tt td.break-cell {
       width: 30px;
-      background: #f2f4f2;
+      background: #f3f5f3;
       color: var(--ink-muted);
-      border-left: 1px solid var(--rule-strong);
-      border-right: 1px solid var(--rule-strong);
+      border-left: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border-strong);
       padding: 4px 2px;
       font-size: 8.5px;
       font-weight: 600;
     }
-    .break-vert {
-      display: inline-block;
-      line-height: 1.15;
-      letter-spacing: 0.06em;
-    }
-    .break-vert span {
-      display: block;
-      margin-top: 4px;
-      font-size: 8px;
-      font-weight: 500;
-    }
+    .break-vert { display: inline-block; line-height: 1.15; letter-spacing: 0.05em; }
+    .break-vert span { display: block; margin-top: 4px; font-size: 8px; font-weight: 500; }
+
     table.tt td.slot {
-      height: 70px;
+      height: 74px;
       cursor: pointer;
       position: relative;
       padding: 7px 6px;
+      transition: background-color 0.12s var(--ease);
     }
     table.tt td.slot:hover {
-      outline: 2px solid var(--spruce);
+      outline: 2px solid var(--accent);
       outline-offset: -2px;
       z-index: 2;
     }
     table.tt td.slot.empty {
-      background: var(--paper);
+      background: var(--bg-canvas);
       color: var(--ink-muted);
       font-size: 11px;
       font-style: italic;
       cursor: default;
     }
     table.tt td.slot.empty:hover { outline: none; }
-    table.tt td.slot.kind-theory {
-      background: #ffffff;
-      color: var(--ink);
-    }
+    table.tt td.slot.kind-theory { background: #ffffff; color: var(--ink); }
     table.tt td.slot.kind-lab {
-      background: var(--spruce-tint);
-      color: #123b39;
+      background: var(--accent-soft);
+      color: #0f3a37;
+      box-shadow: inset 3px 0 0 var(--accent);
     }
     table.tt td.slot.kind-fixed {
-      background: var(--ochre-tint);
-      color: #5e3e0b;
+      background: var(--warn-soft);
+      color: #5b3d08;
+      box-shadow: inset 3px 0 0 var(--warn);
     }
     table.tt td.slot.kind-project {
-      background: var(--moss-tint);
-      color: #1a3f28;
+      background: var(--ok-soft);
+      color: #173b24;
+      box-shadow: inset 3px 0 0 var(--ok);
     }
     table.tt td.slot.kind-special {
-      background: var(--plum-tint);
-      color: #412c46;
+      background: var(--special-soft);
+      color: #3e2844;
+      box-shadow: inset 3px 0 0 var(--special);
     }
-    .slot-title {
-      font-weight: 700;
-      font-size: 12.5px;
-      line-height: 1.22;
-      color: inherit;
-    }
-    table.tt td.slot.merged .slot-title {
-      font-size: 13.5px;
-      letter-spacing: 0.01em;
-    }
-    .slot-meta {
-      font-size: 10px;
-      color: var(--ink-soft);
-      margin-top: 3px;
-      line-height: 1.25;
-    }
+    .slot-title { font-weight: 700; font-size: 12.5px; line-height: 1.22; }
+    table.tt td.slot.merged .slot-title { font-size: 13.5px; letter-spacing: 0.01em; }
+    .slot-meta { font-size: 10.2px; color: var(--ink-secondary); margin-top: 3px; line-height: 1.28; }
     .slot-room {
       display: inline-block;
       margin-top: 4px;
@@ -597,73 +707,61 @@
       border-radius: 2px;
       font-size: 9.5px;
       font-weight: 600;
-      border: 1px solid var(--spruce-line);
-      background: rgba(255, 255, 255, 0.72);
-      color: var(--spruce);
+      border: 1px solid var(--accent-line);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--accent);
     }
-    .lock-mark {
-      position: absolute;
-      top: 4px;
-      right: 5px;
-      color: var(--ink-soft);
-      opacity: 0.7;
-    }
+    .lock-mark { position: absolute; top: 4px; right: 5px; color: var(--ink-secondary); opacity: 0.72; }
 
-    /* Key legend */
     .key-row {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
       margin-top: 12px;
       font-size: 12px;
-      color: var(--ink-soft);
+      color: var(--ink-secondary);
     }
     .key-item { display: inline-flex; align-items: center; gap: 6px; }
-    .swatch {
-      width: 14px;
-      height: 14px;
-      border: 1px solid #9aa6a0;
-      display: inline-block;
-    }
+    .swatch { width: 13px; height: 13px; border: 1px solid #9aa6a0; display: inline-block; }
 
-    /* Data & ledger tables */
+    /* Tables */
     table.data-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12.5px;
-      background: var(--sheet);
-      border: 1px solid var(--rule);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
       font-variant-numeric: tabular-nums;
     }
     table.data-table th, table.data-table td {
-      border: 1px solid var(--rule);
-      padding: 7px 10px;
+      border: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
       text-align: left;
       vertical-align: middle;
     }
     table.data-table th {
-      background: #eef1ef;
+      background: var(--bg-subtle);
       font-weight: 600;
       color: var(--ink);
-      border-bottom: 1.5px solid #aab4ae;
+      border-bottom: 1.5px solid #bfc8c2;
     }
     table.data-table tbody tr:hover td { background: #fafbfa; }
 
-    /* Verification list — clean ledger rows */
+    /* Verification Matrix */
     .audit-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      border-top: 1px solid var(--rule);
-      border-left: 1px solid var(--rule);
-      background: var(--sheet);
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
     }
     .audit-item {
-      padding: 13px 16px;
-      border-right: 1px solid var(--rule);
-      border-bottom: 1px solid var(--rule);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
     }
-    .audit-item.fail { background: var(--brick-tint); }
+    .audit-item.fail { background: var(--err-soft); border-color: var(--err-line); }
     .audit-item h4 {
       margin: 0 0 4px;
       font-size: 13px;
@@ -674,582 +772,647 @@
       gap: 8px;
     }
     .audit-item .detail { font-size: 12px; color: var(--ink-muted); }
-    .audit-item.fail .detail { color: var(--brick); }
+    .audit-item.fail .detail { color: var(--err); }
 
-    .util-track {
-      width: 100%;
-      height: 6px;
-      background: #e3e7e4;
-      overflow: hidden;
-    }
-    .util-track > div { height: 100%; background: var(--spruce); }
+    .util-track { width: 100%; height: 6px; background: #e3e7e4; border-radius: 999px; overflow: hidden; }
+    .util-track > div { height: 100%; background: var(--accent); border-radius: 999px; }
 
+    /* Free Finder */
     .free-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     .free-col {
-      border-top: 2px solid var(--rule-strong);
-      padding-top: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
     }
-    .free-col h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+    .free-col h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
 
+    /* Faculty Picker */
     .fac-picker {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       padding: 10px;
-      border: 1px solid var(--rule);
-      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
       max-height: 150px;
       overflow-y: auto;
     }
     .fac-chip {
-      border: 1px solid var(--rule);
-      background: var(--sheet);
-      color: var(--ink-soft);
-      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
       padding: 3px 9px;
       font-size: 12px;
       cursor: pointer;
     }
-    .fac-chip.selected {
-      background: var(--spruce);
-      border-color: var(--spruce);
-      color: #fff;
-      font-weight: 500;
-    }
+    .fac-chip.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
 
-    .rule-group {
-      border-top: 1px solid var(--rule);
-      margin-top: 14px;
-      padding-top: 12px;
-    }
-    .rule-group-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 8px;
-    }
-    .check-grid {
+    .rule-group { border-top: 1px solid var(--border-light); margin-top: 14px; padding-top: 14px; }
+    .rule-group-title { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+    .check-grid { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-secondary); }
+    .check-grid label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    /* Toast feedback */
+    .toast-region {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px 20px;
-      font-size: 12.5px;
-      color: var(--ink-soft);
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
     }
-    .check-grid label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .toast {
+      background: var(--ink);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 24px rgba(20, 28, 36, 0.18);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 36, 0.35);
+      z-index: 35;
+    }
     .hidden { display: none !important; }
 
-    /* Official A4 Landscape Print Sheet */
+    /* Print Sheet */
     .print-header, .print-footer { display: none; }
     .print-header {
-      border: 1.5pt solid #1b2430;
+      border: 1.5pt solid #141c24;
       padding: 8px 14px;
       margin-bottom: 8px;
       text-align: center;
       background: #fff;
     }
-    .print-header h2 {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 15pt;
-      font-weight: 700;
-      color: #1b2430;
-    }
+    .print-header h2 { margin: 0; font-family: var(--font-serif); font-size: 15pt; font-weight: 700; color: #141c24; }
     .print-header .ph-sub { font-size: 9pt; color: #33404d; margin-top: 2px; }
     .print-header .ph-row {
       display: flex;
       justify-content: space-between;
-      border-top: 0.8pt solid #475560;
+      border-top: 0.8pt solid #415059;
       margin-top: 6px;
       padding-top: 4px;
       font-size: 9pt;
       font-weight: 600;
-      color: #1b2430;
     }
     .print-footer {
-      margin-top: 20px;
+      margin-top: 22px;
       justify-content: space-between;
       padding: 0 28px;
       font-size: 8.5pt;
       font-weight: 600;
-      color: #1b2430;
     }
-    .print-footer div {
-      border-top: 0.8pt solid #1b2430;
-      padding-top: 4px;
-      min-width: 155px;
-      text-align: center;
-    }
+    .print-footer div { border-top: 0.8pt solid #141c24; padding-top: 4px; min-width: 155px; text-align: center; }
 
-    @page {
-      size: A4 landscape;
-      margin: 8mm;
-    }
+    @page { size: A4 landscape; margin: 8mm; }
     @media print {
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body { background: #fff !important; font-size: 8.5pt !important; }
-      .topbar, .cmd-strip, .status-line, .metrics-bar, .toolbar, .key-row, .no-print, .ledger-meta, #courseLegendSub, #courseLegendCard h2 {
+      .shell { display: block !important; }
+      .sidebar, .sidebar-backdrop, .topbar, .cmd-bar, .cmd-log, .status-strip, .kpi-strip, .toolbar, .key-row, .no-print, .ledger-head, .toast-region, #courseLegendSub, #courseLegendCard h2 {
         display: none !important;
       }
       main { padding: 0 !important; max-width: none !important; width: 100% !important; }
-      .panel { border: none !important; padding: 0 !important; margin: 0 0 8px 0 !important; background: #fff !important; }
+      .panel { border: none !important; padding: 0 !important; margin: 0 0 8px !important; background: #fff !important; }
       .table-wrap { overflow: visible !important; }
       .print-header { display: block !important; }
       .print-footer { display: flex !important; }
-      table.tt {
-        width: 100% !important;
-        min-width: 0 !important;
-        border: 1.5pt solid #1b2430 !important;
-        border-collapse: collapse !important;
-        table-layout: fixed !important;
-      }
-      table.tt th, table.tt td {
-        border: 0.9pt solid #1b2430 !important;
-        padding: 4px 3px !important;
-        outline: none !important;
-      }
-      table.tt thead th {
-        background: #e9ecea !important;
-        color: #1b2430 !important;
-        font-size: 8pt !important;
-        border-bottom: 1.3pt solid #1b2430 !important;
-      }
+      table.tt { width: 100% !important; min-width: 0 !important; border: 1.5pt solid #141c24 !important; border-collapse: collapse !important; table-layout: fixed !important; }
+      table.tt th, table.tt td { border: 0.9pt solid #141c24 !important; padding: 4px 3px !important; box-shadow: none !important; outline: none !important; }
+      table.tt thead th { background: #e9ecea !important; color: #141c24 !important; font-size: 8pt !important; border-bottom: 1.3pt solid #141c24 !important; }
       table.tt thead th .t-range { color: #33404d !important; font-size: 6.8pt !important; }
-      table.tt th.day-col { width: 52px !important; font-size: 8pt !important; border-right: 1.3pt solid #1b2430 !important; }
-      table.tt th.break-col, table.tt td.break-cell {
-        width: 26px !important;
-        font-size: 6.2pt !important;
-        border-left: 1pt solid #1b2430 !important;
-        border-right: 1pt solid #1b2430 !important;
-        background: #f2f4f2 !important;
-        color: #1b2430 !important;
-      }
+      table.tt th.day-col { width: 52px !important; font-size: 8pt !important; border-right: 1.3pt solid #141c24 !important; }
+      table.tt th.break-col, table.tt td.break-cell { width: 26px !important; font-size: 6.2pt !important; border-left: 1pt solid #141c24 !important; border-right: 1pt solid #141c24 !important; background: #f2f4f2 !important; color: #141c24 !important; }
       table.tt td.slot { height: 42px !important; }
-      table.tt td.slot.kind-lab { background: #e8f1f0 !important; }
-      table.tt td.slot.kind-fixed { background: #faf2df !important; }
-      table.tt td.slot.kind-project { background: #eaf3ed !important; }
-      table.tt td.slot.kind-special { background: #f3edf5 !important; }
-      table.tt td.slot.empty { background: #f7f8f6 !important; color: #55616b !important; }
+      table.tt td.slot.kind-lab { background: #e6f0ef !important; }
+      table.tt td.slot.kind-fixed { background: #fbf3de !important; }
+      table.tt td.slot.kind-project { background: #e9f3ec !important; }
+      table.tt td.slot.kind-special { background: #f3ecf5 !important; }
+      table.tt td.slot.empty { background: #f8f9f8 !important; color: #5c6b74 !important; }
       .slot-title { font-size: 8pt !important; }
       table.tt td.slot.merged .slot-title { font-size: 9pt !important; }
-      .slot-meta { font-size: 6.5pt !important; color: #1b2430 !important; margin-top: 1px !important; }
-      .slot-room { font-size: 6.2pt !important; border-color: #1f5e5b !important; color: #123b39 !important; margin-top: 2px !important; }
+      .slot-meta { font-size: 6.5pt !important; color: #141c24 !important; margin-top: 1px !important; }
+      .slot-room { font-size: 6.2pt !important; border-color: #17524e !important; color: #0f3a37 !important; margin-top: 2px !important; }
       .lock-mark { display: none !important; }
-      table.data-table {
-        width: 100% !important;
-        font-size: 7.2pt !important;
-        border: 1.1pt solid #1b2430 !important;
-        border-collapse: collapse !important;
-      }
-      table.data-table th, table.data-table td {
-        border: 0.7pt solid #33404d !important;
-        padding: 3px 5px !important;
-      }
-      table.data-table th { background: #e9ecea !important; color: #1b2430 !important; }
+      table.data-table { width: 100% !important; font-size: 7.2pt !important; border: 1.1pt solid #141c24 !important; border-collapse: collapse !important; }
+      table.data-table th, table.data-table td { border: 0.7pt solid #33404d !important; padding: 3px 5px !important; }
+      table.data-table th { background: #e9ecea !important; color: #141c24 !important; }
       #courseLegendCard { page-break-inside: avoid; margin-top: 6px !important; }
     }
 
-    @media (max-width: 720px) {
-      .topbar-inner, .nav-inner, main { padding-left: 16px; padding-right: 16px; }
-      .brand-context { border-left: none; padding-left: 0; }
-      .panel { padding: 16px; }
+    @media (max-width: 960px) {
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s var(--ease);
+        box-shadow: 0 12px 32px rgba(20, 28, 36, 0.16);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .menu-btn { display: inline-flex; }
+      main { padding: 16px 16px 56px; }
+      .topbar { padding: 0 16px; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1 id="hdrTitle">Cadence</h1>
-        <span class="brand-context" id="hdrSub">No schedule loaded</span>
+  <div class="shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="brand-block">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="6" fill="currentColor"/>
+          <rect x="7" y="7" width="8" height="5" rx="1" fill="#ffffff"/>
+          <rect x="17" y="7" width="8" height="5" rx="1" fill="#ffffff" fill-opacity="0.55"/>
+          <rect x="7" y="14" width="18" height="5" rx="1" fill="#ffffff" fill-opacity="0.88"/>
+          <rect x="7" y="21" width="5" height="4" rx="1" fill="#ffffff" fill-opacity="0.55"/>
+          <rect x="14" y="21" width="11" height="4" rx="1" fill="#ffffff"/>
+        </svg>
+        <div style="min-width:0;">
+          <h1 class="brand-name" id="hdrTitle">Cadence</h1>
+          <div class="brand-sub" id="hdrSub">No schedule loaded</div>
+        </div>
       </div>
-      <div class="actions">
-        <button id="btnImportJson">Import JSON</button>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Workspace</div>
+        <button class="nav-tab active" data-tab="upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Import sheet</span>
+        </button>
+        <button class="nav-tab" data-tab="timetables">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
+          <span>Schedules</span>
+          <span class="nav-count hidden" id="navSecCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="verify">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Verification</span>
+          <span class="nav-count hidden" id="navCheckCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="free">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Free finder</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Configuration</div>
+        <button class="nav-tab" data-tab="bell">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span>Working hours</span>
+        </button>
+        <button class="nav-tab" data-tab="constraints">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--bg-sidebar)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="var(--bg-sidebar)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="var(--bg-sidebar)"/></svg>
+          <span>Constraints</span>
+        </button>
+        <button class="nav-tab" data-tab="sections">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Classes and faculty</span>
+          <span class="nav-count hidden" id="navFacCount">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-foot">
+        <div class="engine-row">
+          <span class="status-dot" id="engineDot"></span>
+          <span id="engineBadge">Checking parser</span>
+        </div>
+        <div class="sidebar-util-row">
+          <button id="btnImportJson" class="sm">Import JSON</button>
+          <button id="btnExportJson" class="sm">Export JSON</button>
+        </div>
         <input type="file" id="fileImportJson" accept=".json" class="hidden" />
-        <button id="btnExportJson">Export JSON</button>
-        <button id="btnClearAll" class="danger">Clear workspace</button>
-        <button id="btnPrint">Print PDF</button>
-        <button id="btnGenerate" class="primary">Generate timetable</button>
+        <button id="btnClearAll" class="danger sm" style="width:100%;">Clear workspace</button>
       </div>
-    </div>
-    <nav class="nav-strip">
-      <div class="nav-inner">
-        <button class="nav-tab active" data-tab="upload">Import sheet</button>
-        <button class="nav-tab" data-tab="timetables">Schedules</button>
-        <button class="nav-tab" data-tab="verify">Verification and free slots</button>
-        <button class="nav-tab" data-tab="bell">Working hours</button>
-        <button class="nav-tab" data-tab="constraints">Constraints</button>
-        <button class="nav-tab" data-tab="sections">Classes and faculty</button>
-      </div>
-    </nav>
-  </header>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <main>
-    <!-- Inline natural-language command line -->
-    <div class="cmd-strip no-print">
-      <div class="cmd-row">
-        <div class="cmd-field">
-          <button id="btnMic" class="mic-btn" title="Voice input (Chrome or Edge)" aria-label="Voice input">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="22"/>
-            </svg>
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn icon-sq" id="btnMenu" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </button>
-          <input type="text" id="cmdInput" class="cmd-input" placeholder="Type or speak a schedule change, for example: Make Dr. Ravi unavailable Friday morning" />
+          <h2 class="page-title" id="pageTitle">Import sheet</h2>
         </div>
-        <button id="btnSendCmd" class="primary">Apply change</button>
-        <button id="btnUndo" disabled>Undo</button>
-      </div>
-      <div class="cmd-meta">
-        <span>Edits are applied directly to the constraints and re-solved with CP-SAT.</span>
-        <span id="engineBadge" class="tag">Checking parser</span>
-      </div>
-      <div id="cmdLog" class="cmd-log hidden"></div>
-    </div>
+        <div class="topbar-actions">
+          <button id="btnPrint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print PDF</span>
+          </button>
+          <button id="btnGenerate" class="primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Generate timetable</span>
+          </button>
+        </div>
+      </header>
 
-    <div id="statusBanner" class="status-line">
-      <span id="statusText">Upload a CSV, TSV, or Excel file to build a timetable.</span>
-      <span id="statusBadges" class="status-tags"></span>
-    </div>
-
-    <!-- Import sheet -->
-    <section id="tab-upload">
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Import department sheet</h2>
-            <p class="lead">Drop any CSV, TSV, or Excel workbook (single or multi-sheet). Column roles, faculty names, working hours, free periods, labs, and block sizes are detected automatically.</p>
+      <main>
+        <!-- Command Bar -->
+        <div class="cmd-bar no-print">
+          <div class="cmd-input-wrap">
+            <button id="btnMic" class="mic-btn" title="Voice input (Chrome or Edge)" aria-label="Voice input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </button>
+            <input type="text" id="cmdInput" class="cmd-input" placeholder="Speak or type a schedule change, e.g. Make Dr. Ravi unavailable Friday morning" />
+            <span class="kbd" title="Shortcut: Ctrl+K or /">/</span>
           </div>
-          <button id="btnDownloadTemplate">Download blank CSV</button>
+          <button id="btnSendCmd" class="primary">Apply change</button>
+          <button id="btnUndo" disabled title="Undo last change (Ctrl+Z)">Undo</button>
+        </div>
+        <div id="cmdLog" class="cmd-log hidden no-print"></div>
+
+        <div id="statusBanner" class="status-strip info no-print">
+          <span id="statusText">Upload a CSV, TSV, or Excel file to build a timetable.</span>
+          <span id="statusBadges" class="status-tags"></span>
         </div>
 
-        <div id="dropzone" class="upload-desk">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <h3>Drop a CSV or Excel file here, or click to browse</h3>
-          <p>Accepts .xlsx, .xls, .csv, and .tsv files with custom column headers.</p>
-          <input type="file" id="smartFileInput" accept=".csv,.tsv,.xlsx,.xls" class="hidden" />
-        </div>
-
-        <div class="subhead">Or paste rows from Excel or Google Sheets</div>
-        <textarea id="pasteBox" class="paste-box" placeholder="Year, Section, Subject, Faculty, Hours, Room&#10;II, A, Machine Learning, Dr. Ravi, 4, Room 101&#10;II, A, ML Lab, Dr. Ravi; Ms. Priya, 3, Lab 1"></textarea>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:center;">
-          <button id="btnAnalyzePaste" class="primary">Analyze pasted rows</button>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;">
-            <input type="checkbox" id="chkAutoSolve" checked /> Generate and verify immediately
-          </label>
-        </div>
-      </div>
-
-      <div id="predictionPanel" class="hidden">
-        <div class="metrics-bar" id="predStats"></div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Detected structure</h2>
-              <p class="lead">Verify how your columns were mapped. Adjust any selector if a header was ambiguous, then re-apply.</p>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button id="btnReapplyMapping">Re-apply mapping</button>
-              <button id="btnConfirmGenerate" class="primary">Generate and verify</button>
-            </div>
-          </div>
-          <div id="predWarnings"></div>
-          <div id="sheetMappingsArea"></div>
-        </div>
-
-        <div class="grid-2">
+        <!-- TAB: IMPORT SHEET -->
+        <section id="tab-upload">
           <div class="panel">
-            <h2>Classes and free hours</h2>
-            <p class="lead">Weekly assigned hours compared with available periods in the working week.</p>
-            <div class="table-wrap" id="predSectionsTable"></div>
-          </div>
-          <div class="panel">
-            <h2>Faculty workload summary</h2>
-            <p class="lead">Detected staff members, weekly teaching hours, and suggested daily cap.</p>
-            <div class="table-wrap" style="max-height:320px;overflow-y:auto;" id="predFacultyTable"></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>Detected labs and classrooms</h2>
-          <div id="predRoomsArea" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Schedules -->
-    <section id="tab-timetables" class="hidden">
-      <div class="metrics-bar" id="statsRow"></div>
-
-      <div class="panel">
-        <div class="toolbar">
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-            <div class="view-tabs" id="viewSwitch">
-              <button class="active" data-view="class">Class</button>
-              <button data-view="faculty">Faculty</button>
-              <button data-view="room">Lab and room</button>
+            <div class="panel-head">
+              <div>
+                <h2>Import department data</h2>
+                <p class="lead">Drop any CSV, TSV, or Excel workbook (single or multi-sheet). Cadence automatically detects columns, faculty names, working hours, free periods, labs, and block sizes.</p>
+              </div>
+              <button id="btnDownloadTemplate" class="sm">Download blank CSV</button>
             </div>
-            <select id="entitySelect"></select>
-          </div>
-          <span style="font-size:12px;color:var(--ink-muted);" id="viewHint">Click a cell in Class view to lock or unlock that slot.</span>
-        </div>
 
-        <div class="print-header" id="printHeader"></div>
-        <div id="gridMeta" class="ledger-meta"></div>
-        <div class="table-wrap" id="timetableContainer">
-          <p class="lead">Import a sheet and generate a timetable to inspect schedules here.</p>
-        </div>
+            <div class="upload-grid">
+              <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload CSV or Excel file">
+                <div class="dropzone-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <h3>Drop a spreadsheet to begin</h3>
+                <p>Supports .xlsx, .xls, .csv, and .tsv files with flexible column names.</p>
+                <input type="file" id="smartFileInput" accept=".csv,.tsv,.xlsx,.xls" class="hidden" />
+              </div>
 
-        <div class="key-row">
-          <span class="key-item"><span class="swatch" style="background:#fff;"></span> Theory</span>
-          <span class="key-item"><span class="swatch" style="background:var(--spruce-tint);border-color:var(--spruce-line);"></span> Lab session</span>
-          <span class="key-item"><span class="swatch" style="background:var(--ochre-tint);border-color:var(--ochre-line);"></span> Fixed or exam</span>
-          <span class="key-item"><span class="swatch" style="background:var(--moss-tint);border-color:var(--moss-line);"></span> Project</span>
-          <span class="key-item"><span class="swatch" style="background:var(--plum-tint);border-color:var(--plum-line);"></span> Special</span>
-          <span class="key-item"><span class="swatch" style="background:var(--paper);"></span> Free period</span>
-        </div>
-      </div>
-
-      <div class="panel hidden" id="courseLegendCard">
-        <h2>Course and faculty reference</h2>
-        <p class="lead" id="courseLegendSub"></p>
-        <div class="table-wrap" id="courseLegendTable" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="print-footer">
-        <div>Timetable In-Charge</div>
-        <div>Class Advisor / Coordinator</div>
-        <div>Head of Department</div>
-      </div>
-    </section>
-
-    <!-- Verification and free slots -->
-    <section id="tab-verify" class="hidden">
-      <div id="verifyBanner" class="status-line"><span>Generate a timetable to run the verification checks.</span></div>
-      <div class="audit-grid" id="auditChecksGrid"></div>
-
-      <div class="panel" id="freeFinderCard">
-        <div class="panel-head">
-          <div>
-            <h2>Free classes, faculty, and rooms</h2>
-            <p class="lead">Select a day and period to list available sections, teachers, and labs.</p>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <select id="ffDay"></select>
-            <select id="ffPeriod"></select>
-          </div>
-        </div>
-        <div id="freeFinderResult" class="free-grid"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Lab and room utilization</h2>
-        <div class="table-wrap" id="roomReportTable" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Faculty workload and pressure audit</h2>
-        <p class="lead">Tracks daily distribution, consecutive heavy days, back-to-back lectures, and overall pressure score (lower is better).</p>
-        <div class="table-wrap" id="facultyReportTable" style="margin-top:12px;"></div>
-      </div>
-    </section>
-
-    <!-- Working hours -->
-    <section id="tab-bell" class="hidden">
-      <div class="panel">
-        <h2>Working hours and bell schedule</h2>
-        <p class="lead">Configure start time, period length, periods per day, working days, and breaks for your institution.</p>
-        <div class="grid-4" style="margin-top:14px;">
-          <div class="field"><label>Institution</label><input type="text" id="bellInstitution" /></div>
-          <div class="field"><label>Department</label><input type="text" id="bellDepartment" /></div>
-          <div class="field"><label>Start time (24h)</label><input type="time" id="bellStart" /></div>
-          <div class="field"><label>Period length (min)</label><input type="number" id="bellDuration" min="30" max="120" /></div>
-          <div class="field"><label>Periods per day</label><input type="number" id="bellPeriods" min="4" max="12" /></div>
-          <div class="field"><label>Working days</label><input type="text" id="bellDays" /></div>
-        </div>
-        <div class="subhead">Breaks and lunch</div>
-        <div id="breaksList"></div>
-        <div class="form-row" style="margin-top:8px;">
-          <div class="field"><label>After period</label><input type="number" id="newBreakAfter" min="1" max="10" value="2" style="width:90px;" /></div>
-          <div class="field"><label>Label</label><input type="text" id="newBreakLabel" placeholder="Break or Lunch" style="width:140px;" /></div>
-          <div class="field"><label>Duration (min)</label><input type="number" id="newBreakDur" min="5" max="120" value="15" style="width:100px;" /></div>
-          <button id="btnAddBreak">Add break</button>
-          <button id="btnApplyBell" class="primary">Apply schedule</button>
-        </div>
-      </div>
-      <div class="panel">
-        <h2>Day timeline preview</h2>
-        <div id="bellPreview" style="margin-top:10px;"></div>
-      </div>
-    </section>
-
-    <!-- Constraints -->
-    <section id="tab-constraints" class="hidden">
-      <div class="grid-2">
-        <div class="panel">
-          <h2>Locked slots</h2>
-          <p class="lead">Fix exams, open electives, or reserved periods so the solver preserves them.</p>
-          <div class="form-row" style="margin-top:12px;">
-            <div class="field"><label>Section</label><select id="lkSection"></select></div>
-            <div class="field"><label>Day</label><select id="lkDay"></select></div>
-            <div class="field"><label>Period</label><select id="lkPeriod"></select></div>
-            <div class="field"><label>Course</label><select id="lkCourse"></select></div>
-            <button id="btnAddLock" class="primary sm">Lock slot</button>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Section</th><th>Day</th><th>Period</th><th>Course</th><th></th></tr></thead>
-              <tbody id="locksTbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>Faculty rules and solver policy</h2>
-          <div class="form-row" style="margin-top:12px;">
-            <div class="field">
-              <label>Rule type</label>
-              <select id="frType">
-                <option value="max_hours_per_day">Max hours per day</option>
-                <option value="unavailable">Unavailable slot</option>
-                <option value="prefer_period">Prefer period</option>
-                <option value="force_period">Force period</option>
-              </select>
-            </div>
-            <div class="field"><label>Faculty</label><select id="frFaculty"></select></div>
-            <div class="field" id="frSecWrap"><label>Section</label><select id="frSection"></select></div>
-            <div class="field" id="frCourseWrap"><label>Course</label><select id="frCourse"></select></div>
-            <div class="field" id="frDayWrap"><label>Day</label><select id="frDay"></select></div>
-            <div class="field" id="frPeriodWrap"><label>Period</label><select id="frPeriod"></select></div>
-            <div class="field" id="frValWrap"><label>Max hrs</label><input type="number" id="frValue" min="1" max="10" value="4" style="width:72px;" /></div>
-            <button id="btnAddRule" class="primary sm">Add rule</button>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Type</th><th>Rule</th><th></th></tr></thead>
-              <tbody id="rulesTbody"></tbody>
-            </table>
-          </div>
-
-          <div class="rule-group">
-            <div class="grid-4">
-              <div class="field"><label>Max same theory/day</label><input type="number" id="prefMaxTheory" min="1" max="4" /></div>
-              <div class="field"><label>Lab start periods</label><input type="text" id="prefLabStarts" placeholder="2,5" /></div>
-              <div class="field"><label>Solver limit (sec)</label><input type="number" id="prefTimeLimit" min="2" max="120" /></div>
-              <div class="field" style="justify-content:center;">
-                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-                  <input type="checkbox" id="prefAvoidMultiLab" /> Avoid two labs/day
-                </label>
+              <div class="paste-col">
+                <label for="pasteBox" style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);">Or paste rows from Excel or Google Sheets</label>
+                <textarea id="pasteBox" class="paste-box" placeholder="Year, Section, Subject, Faculty, Hours, Room&#10;II, A, Machine Learning, Dr. Ravi, 4, Room 101&#10;II, A, ML Lab, Dr. Ravi; Ms. Priya, 3, Lab 1"></textarea>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                  <button id="btnAnalyzePaste" class="primary">Analyze pasted rows</button>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-secondary);cursor:pointer;">
+                    <input type="checkbox" id="chkAutoSolve" checked /> Generate immediately
+                  </label>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="rule-group">
-            <div class="rule-group-title">Lab and theory structure (hard constraints)</div>
-            <div class="check-grid">
-              <label><input type="checkbox" id="prefStrictLabWin" checked /> Strict lab windows (P2-P4 or P5-P7, never across lunch)</label>
-              <label><input type="checkbox" id="prefNoSatLabs" checked /> No labs on Saturday</label>
-              <label><input type="checkbox" id="prefMaxOneLabSec" checked /> Max one lab session per day per section</label>
-              <label><input type="checkbox" id="prefTheoryOnceDay" checked /> Max one hour per day per core theory</label>
-              <label><input type="checkbox" id="prefAvoidSatTheory" checked /> Keep core theory on weekdays</label>
+          <div id="predictionPanel" class="hidden">
+            <div class="kpi-strip" id="predStats"></div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Detected structure</h2>
+                  <p class="lead">Confirm how your columns were mapped. Change any dropdown if needed and re-apply.</p>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button id="btnReapplyMapping">Re-apply mapping</button>
+                  <button id="btnConfirmGenerate" class="primary">Generate and verify</button>
+                </div>
+              </div>
+              <div id="predWarnings"></div>
+              <div id="sheetMappingsArea"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <h2>Classes and free hours</h2>
+                <p class="lead">Assigned hours compared with total weekly periods.</p>
+                <div class="table-wrap" id="predSectionsTable" style="margin-top:12px;"></div>
+              </div>
+              <div class="panel">
+                <h2>Faculty workload summary</h2>
+                <p class="lead">Unique faculty detected with weekly hours and suggested daily cap.</p>
+                <div class="table-wrap" style="max-height:320px;overflow-y:auto;margin-top:12px;" id="predFacultyTable"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h2>Detected labs and classrooms</h2>
+              <div id="predRoomsArea" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: SCHEDULES -->
+        <section id="tab-timetables" class="hidden">
+          <div class="kpi-strip" id="statsRow"></div>
+
+          <div class="panel">
+            <div class="toolbar">
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <div class="view-switch" id="viewSwitch" role="tablist">
+                  <button class="active" data-view="class" role="tab">Class</button>
+                  <button data-view="faculty" role="tab">Faculty</button>
+                  <button data-view="room" role="tab">Lab and room</button>
+                </div>
+                <div class="entity-nav">
+                  <button class="icon-sq" id="btnPrevEntity" aria-label="Previous schedule" title="Previous">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <select id="entitySelect" aria-label="Select class, faculty, or room"></select>
+                  <button class="icon-sq" id="btnNextEntity" aria-label="Next schedule" title="Next">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <span style="font-size:12px;color:var(--ink-muted);" id="viewHint">Click any cell in Class view to lock or unlock it.</span>
+            </div>
+
+            <div class="print-header" id="printHeader"></div>
+            <div id="gridMeta" class="ledger-head"></div>
+            <div class="table-wrap" id="timetableContainer">
+              <p class="lead">Import a sheet and generate a timetable to inspect schedules here.</p>
+            </div>
+
+            <div class="key-row">
+              <span class="key-item"><span class="swatch" style="background:#fff;"></span> Theory</span>
+              <span class="key-item"><span class="swatch" style="background:var(--accent-soft);border-color:var(--accent-line);"></span> Lab session</span>
+              <span class="key-item"><span class="swatch" style="background:var(--warn-soft);border-color:var(--warn-line);"></span> Fixed or exam</span>
+              <span class="key-item"><span class="swatch" style="background:var(--ok-soft);border-color:var(--ok-line);"></span> Project</span>
+              <span class="key-item"><span class="swatch" style="background:var(--special-soft);border-color:var(--special-line);"></span> Special</span>
+              <span class="key-item"><span class="swatch" style="background:var(--bg-canvas);"></span> Free</span>
             </div>
           </div>
 
-          <div class="rule-group">
-            <div class="rule-group-title">Faculty workload fairness</div>
-            <div class="check-grid">
-              <label><input type="checkbox" id="prefBalanceWorkload" checked /> Balance daily teaching hours</label>
-              <label><input type="checkbox" id="prefAvoidConsecHeavy" checked /> Avoid back-to-back heavy or lab days</label>
-              <label><input type="checkbox" id="prefAvoidConsecClasses" checked /> Avoid consecutive theory or lab-adjacent classes</label>
+          <div class="panel hidden" id="courseLegendCard">
+            <h2>Course and faculty reference</h2>
+            <p class="lead" id="courseLegendSub"></p>
+            <div class="table-wrap" id="courseLegendTable" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="print-footer">
+            <div>Timetable In-Charge</div>
+            <div>Class Advisor / Coordinator</div>
+            <div>Head of Department</div>
+          </div>
+        </section>
+
+        <!-- TAB: VERIFICATION -->
+        <section id="tab-verify" class="hidden">
+          <div id="verifyBanner" class="status-strip"><span>Generate a timetable to run the verification checks.</span></div>
+          <div class="audit-grid" id="auditChecksGrid"></div>
+
+          <div class="panel">
+            <h2>Lab and room utilization</h2>
+            <div class="table-wrap" id="roomReportTable" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Faculty workload and pressure audit</h2>
+            <p class="lead">Daily teaching distribution, consecutive heavy days, back-to-back lectures, and pressure score (lower is better).</p>
+            <div class="table-wrap" id="facultyReportTable" style="margin-top:12px;"></div>
+          </div>
+        </section>
+
+        <!-- TAB: FREE FINDER -->
+        <section id="tab-free" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Free classes, faculty, and rooms</h2>
+                <p class="lead">Pick any day and period to immediately check who is free and which rooms or labs are open.</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="ffDay" aria-label="Day"></select>
+                <select id="ffPeriod" aria-label="Period"></select>
+              </div>
+            </div>
+            <div id="freeFinderResult" class="free-grid">
+              <p class="lead">Generate a timetable first to inspect free periods.</p>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- Classes and faculty -->
-    <section id="tab-sections" class="hidden">
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Classes and courses</h2>
-            <p class="lead">Inspect or adjust imported allocations, hours, faculty assignments, and rooms.</p>
+        <!-- TAB: WORKING HOURS -->
+        <section id="tab-bell" class="hidden">
+          <div class="panel">
+            <h2>Working hours and bell schedule</h2>
+            <p class="lead">Configure start time, period duration, periods per day, working days, and breaks.</p>
+            <div class="grid-4" style="margin-top:14px;">
+              <div class="field"><label for="bellInstitution">Institution</label><input type="text" id="bellInstitution" /></div>
+              <div class="field"><label for="bellDepartment">Department</label><input type="text" id="bellDepartment" /></div>
+              <div class="field"><label for="bellStart">Start time (24h)</label><input type="time" id="bellStart" /></div>
+              <div class="field"><label for="bellDuration">Period length (min)</label><input type="number" id="bellDuration" min="30" max="120" /></div>
+              <div class="field"><label for="bellPeriods">Periods per day</label><input type="number" id="bellPeriods" min="4" max="12" /></div>
+              <div class="field"><label for="bellDays">Working days</label><input type="text" id="bellDays" /></div>
+            </div>
+            <div class="subhead">Breaks and lunch</div>
+            <div id="breaksList"></div>
+            <div class="form-row" style="margin-top:10px;">
+              <div class="field"><label for="newBreakAfter">After period</label><input type="number" id="newBreakAfter" min="1" max="10" value="2" style="width:90px;" /></div>
+              <div class="field"><label for="newBreakLabel">Label</label><input type="text" id="newBreakLabel" placeholder="Break or Lunch" style="width:140px;" /></div>
+              <div class="field"><label for="newBreakDur">Duration (min)</label><input type="number" id="newBreakDur" min="5" max="120" value="15" style="width:100px;" /></div>
+              <button id="btnAddBreak">Add break</button>
+              <button id="btnApplyBell" class="primary">Apply schedule</button>
+            </div>
           </div>
-          <button id="btnAddSection">Add section</button>
-        </div>
-        <div class="toolbar">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <label style="font-weight:500;font-size:12.5px;color:var(--ink-soft);">Section</label>
-            <select id="editSectionSelect"></select>
-            <span id="sectionHoursPill" class="tag spruce"></span>
-            <span id="sectionFreePill" class="tag ok"></span>
-            <button id="btnDeleteSection" class="danger sm">Delete section</button>
+          <div class="panel">
+            <h2>Day timeline preview</h2>
+            <div id="bellPreview" style="margin-top:10px;"></div>
           </div>
-        </div>
+        </section>
 
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>Code</th><th>Name</th><th>Kind</th><th>Hours</th><th>Block</th><th>Faculty</th><th>Rooms</th><th></th></tr></thead>
-            <tbody id="coursesEditTbody"></tbody>
-          </table>
-        </div>
+        <!-- TAB: CONSTRAINTS -->
+        <section id="tab-constraints" class="hidden">
+          <div class="grid-2">
+            <div class="panel">
+              <h2>Locked slots</h2>
+              <p class="lead">Fix exams, open electives, or reserved periods so the solver preserves them.</p>
+              <div class="form-row" style="margin-top:12px;">
+                <div class="field"><label for="lkSection">Section</label><select id="lkSection"></select></div>
+                <div class="field"><label for="lkDay">Day</label><select id="lkDay"></select></div>
+                <div class="field"><label for="lkPeriod">Period</label><select id="lkPeriod"></select></div>
+                <div class="field"><label for="lkCourse">Course</label><select id="lkCourse"></select></div>
+                <button id="btnAddLock" class="primary sm">Lock slot</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Section</th><th>Day</th><th>Period</th><th>Course</th><th></th></tr></thead>
+                  <tbody id="locksTbody"></tbody>
+                </table>
+              </div>
+            </div>
 
-        <div class="subhead">Add course</div>
-        <div class="form-row">
-          <div class="field"><label>Code</label><input type="text" id="ncCode" placeholder="ML" style="width:85px;" /></div>
-          <div class="field"><label>Name</label><input type="text" id="ncName" placeholder="Machine Learning" style="width:170px;" /></div>
-          <div class="field">
-            <label>Kind</label>
-            <select id="ncKind">
-              <option value="theory">theory</option>
-              <option value="lab">lab</option>
-              <option value="project">project</option>
-              <option value="fixed">fixed</option>
-              <option value="special">special</option>
-            </select>
+            <div class="panel">
+              <h2>Faculty rules and solver policy</h2>
+              <div class="form-row" style="margin-top:12px;">
+                <div class="field">
+                  <label for="frType">Rule type</label>
+                  <select id="frType">
+                    <option value="max_hours_per_day">Max hours per day</option>
+                    <option value="unavailable">Unavailable slot</option>
+                    <option value="prefer_period">Prefer period</option>
+                    <option value="force_period">Force period</option>
+                  </select>
+                </div>
+                <div class="field"><label for="frFaculty">Faculty</label><select id="frFaculty"></select></div>
+                <div class="field" id="frSecWrap"><label for="frSection">Section</label><select id="frSection"></select></div>
+                <div class="field" id="frCourseWrap"><label for="frCourse">Course</label><select id="frCourse"></select></div>
+                <div class="field" id="frDayWrap"><label for="frDay">Day</label><select id="frDay"></select></div>
+                <div class="field" id="frPeriodWrap"><label for="frPeriod">Period</label><select id="frPeriod"></select></div>
+                <div class="field" id="frValWrap"><label for="frValue">Max hrs</label><input type="number" id="frValue" min="1" max="10" value="4" style="width:72px;" /></div>
+                <button id="btnAddRule" class="primary sm">Add rule</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Type</th><th>Rule</th><th></th></tr></thead>
+                  <tbody id="rulesTbody"></tbody>
+                </table>
+              </div>
+
+              <div class="rule-group">
+                <div class="grid-4">
+                  <div class="field"><label for="prefMaxTheory">Max same theory/day</label><input type="number" id="prefMaxTheory" min="1" max="4" /></div>
+                  <div class="field"><label for="prefLabStarts">Lab start periods</label><input type="text" id="prefLabStarts" placeholder="2,5" /></div>
+                  <div class="field"><label for="prefTimeLimit">Solver limit (sec)</label><input type="number" id="prefTimeLimit" min="2" max="120" /></div>
+                  <div class="field" style="justify-content:center;">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                      <input type="checkbox" id="prefAvoidMultiLab" /> Avoid two labs/day
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rule-group">
+                <div class="rule-group-title">Lab and theory structure</div>
+                <div class="check-grid">
+                  <label><input type="checkbox" id="prefStrictLabWin" checked /> Strict lab windows (P2-P4 or P5-P7, never across lunch)</label>
+                  <label><input type="checkbox" id="prefNoSatLabs" checked /> No labs on Saturday</label>
+                  <label><input type="checkbox" id="prefMaxOneLabSec" checked /> Max one lab session per day per section</label>
+                  <label><input type="checkbox" id="prefTheoryOnceDay" checked /> Max one hour per day per core theory</label>
+                  <label><input type="checkbox" id="prefAvoidSatTheory" checked /> Keep core theory on weekdays</label>
+                </div>
+              </div>
+
+              <div class="rule-group">
+                <div class="rule-group-title">Faculty workload fairness</div>
+                <div class="check-grid">
+                  <label><input type="checkbox" id="prefBalanceWorkload" checked /> Balance daily teaching hours</label>
+                  <label><input type="checkbox" id="prefAvoidConsecHeavy" checked /> Avoid back-to-back heavy or lab days</label>
+                  <label><input type="checkbox" id="prefAvoidConsecClasses" checked /> Avoid consecutive theory or lab-adjacent classes</label>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="field"><label>Hours</label><input type="number" id="ncHours" min="1" max="12" value="3" style="width:68px;" /></div>
-          <div class="field"><label>Block</label><input type="number" id="ncBlock" min="1" max="4" value="1" style="width:62px;" /></div>
-          <div class="field"><label>Rooms</label><input type="text" id="ncRoom" placeholder="Room or lab" style="width:130px;" /></div>
-          <div class="field"><label>Faculty</label><input type="text" id="ncFaculty" placeholder="Select below or type" style="width:190px;" /></div>
-          <button id="btnAddCourse" class="primary sm">Add course</button>
-        </div>
-        <div id="facPickerChips" class="fac-picker"></div>
-      </div>
+        </section>
 
-      <div class="panel">
-        <h2>Faculty directory (<span id="facDirCount">0</span>)</h2>
-        <div class="form-row" style="margin-top:12px;">
-          <div class="field"><label>Name</label><input type="text" id="nfName" placeholder="Dr. Name" style="width:190px;" /></div>
-          <div class="field"><label>Phone</label><input type="text" id="nfPhone" style="width:130px;" /></div>
-          <div class="field"><label>Cabin</label><input type="text" id="nfCabin" style="width:110px;" /></div>
-          <button id="btnAddFaculty" class="primary sm">Add faculty</button>
-        </div>
-        <div class="table-wrap" style="max-height:280px;overflow-y:auto;">
-          <table class="data-table">
-            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Cabin</th><th></th></tr></thead>
-            <tbody id="facDirTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
+        <!-- TAB: CLASSES AND FACULTY -->
+        <section id="tab-sections" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Classes and courses</h2>
+                <p class="lead">Inspect or adjust imported allocations, weekly hours, faculty assignments, and rooms.</p>
+              </div>
+              <button id="btnAddSection">Add section</button>
+            </div>
+            <div class="toolbar">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <label for="editSectionSelect" style="font-weight:500;font-size:12.5px;color:var(--ink-secondary);">Section</label>
+                <select id="editSectionSelect"></select>
+                <span id="sectionHoursPill" class="tag accent"></span>
+                <span id="sectionFreePill" class="tag ok"></span>
+                <button id="btnDeleteSection" class="danger sm">Delete section</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Name</th><th>Kind</th><th>Hours</th><th>Block</th><th>Faculty</th><th>Rooms</th><th></th></tr></thead>
+                <tbody id="coursesEditTbody"></tbody>
+              </table>
+            </div>
+
+            <div class="subhead">Add course</div>
+            <div class="form-row">
+              <div class="field"><label for="ncCode">Code</label><input type="text" id="ncCode" placeholder="ML" style="width:85px;" /></div>
+              <div class="field"><label for="ncName">Name</label><input type="text" id="ncName" placeholder="Machine Learning" style="width:170px;" /></div>
+              <div class="field">
+                <label for="ncKind">Kind</label>
+                <select id="ncKind">
+                  <option value="theory">theory</option>
+                  <option value="lab">lab</option>
+                  <option value="project">project</option>
+                  <option value="fixed">fixed</option>
+                  <option value="special">special</option>
+                </select>
+              </div>
+              <div class="field"><label for="ncHours">Hours</label><input type="number" id="ncHours" min="1" max="12" value="3" style="width:68px;" /></div>
+              <div class="field"><label for="ncBlock">Block</label><input type="number" id="ncBlock" min="1" max="4" value="1" style="width:62px;" /></div>
+              <div class="field"><label for="ncRoom">Rooms</label><input type="text" id="ncRoom" placeholder="Room or lab" style="width:130px;" /></div>
+              <div class="field"><label for="ncFaculty">Faculty</label><input type="text" id="ncFaculty" placeholder="Select below or type" style="width:190px;" /></div>
+              <button id="btnAddCourse" class="primary sm">Add course</button>
+            </div>
+            <div id="facPickerChips" class="fac-picker"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Faculty directory (<span id="facDirCount">0</span>)</h2>
+            <div class="form-row" style="margin-top:12px;">
+              <div class="field"><label for="nfName">Name</label><input type="text" id="nfName" placeholder="Dr. Name" style="width:190px;" /></div>
+              <div class="field"><label for="nfPhone">Phone</label><input type="text" id="nfPhone" style="width:130px;" /></div>
+              <div class="field"><label for="nfCabin">Cabin</label><input type="text" id="nfCabin" style="width:110px;" /></div>
+              <button id="btnAddFaculty" class="primary sm">Add faculty</button>
+            </div>
+            <div class="table-wrap" style="max-height:280px;overflow-y:auto;">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Cabin</th><th></th></tr></thead>
+                <tbody id="facDirTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
   <script>
+    const TAB_TITLES = {
+      upload: "Import sheet",
+      timetables: "Schedules",
+      verify: "Verification",
+      free: "Free finder",
+      bell: "Working hours",
+      constraints: "Constraints",
+      sections: "Classes and faculty",
+    };
+
     const state = {
       config: null,
       result: null,
@@ -1270,18 +1433,37 @@
 
     const ROLES = ["section", "year", "code", "name", "faculty", "hours", "kind", "block_size", "rooms", "phone", "cabin", "max_hours_per_day", "capacity", "day", "period", "reason"];
 
+    function toast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      $("toastRegion").appendChild(el);
+      requestAnimationFrame(() => el.classList.add("show"));
+      setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
     function setBanner(type, text, badges = "") {
-      $("statusBanner").className = "status-line " + type;
+      $("statusBanner").className = "status-strip " + type + " no-print";
       $("statusText").textContent = text;
       $("statusBadges").innerHTML = badges;
+    }
+
+    function closeMobileNav() {
+      $("sidebar").classList.remove("open");
+      $("sidebarBackdrop").classList.remove("open");
     }
 
     function switchTab(tabName) {
       document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
       state.activeTab = tabName;
-      ["upload", "timetables", "verify", "bell", "constraints", "sections"].forEach((t) => {
+      $("pageTitle").textContent = TAB_TITLES[tabName] || "Cadence";
+      Object.keys(TAB_TITLES).forEach((t) => {
         $("tab-" + t).classList.toggle("hidden", t !== tabName);
       });
+      closeMobileNav();
     }
 
     function pushHistory() {
@@ -1293,9 +1475,28 @@
 
     function showCmdLog(type, lines) {
       const el = $("cmdLog");
-      el.className = "cmd-log " + type;
+      el.className = "cmd-log " + type + " no-print";
       el.innerHTML = lines.map((l) => `<div>${l}</div>`).join("");
       el.classList.remove("hidden");
+    }
+
+    function updateNavBadges() {
+      const secCount = state.config?.sections?.length || 0;
+      const facCount = state.config ? allFacultyList().length : 0;
+      const sc = $("navSecCount");
+      const fc = $("navFacCount");
+      const cc = $("navCheckCount");
+      sc.textContent = secCount;
+      sc.classList.toggle("hidden", secCount === 0);
+      fc.textContent = facCount;
+      fc.classList.toggle("hidden", facCount === 0);
+      const a = state.result?.audit;
+      if (a) {
+        cc.textContent = `${a.passed_checks}/${a.total_checks}`;
+        cc.classList.remove("hidden");
+      } else {
+        cc.classList.add("hidden");
+      }
     }
 
     async function loadCleanWorkspace() {
@@ -1325,14 +1526,14 @@
         const info = await res.json();
         if (info.available) {
           $("engineBadge").textContent = `Ollama: ${info.default_model}`;
-          $("engineBadge").className = "tag ok";
+          $("engineDot").className = "status-dot ok";
         } else {
-          $("engineBadge").textContent = "Built-in parser ready";
-          $("engineBadge").className = "tag spruce";
+          $("engineBadge").textContent = "CP-SAT + built-in parser";
+          $("engineDot").className = "status-dot";
         }
       } catch {
         $("engineBadge").textContent = "Offline parser";
-        $("engineBadge").className = "tag";
+        $("engineDot").className = "status-dot";
       }
     }
 
@@ -1341,7 +1542,7 @@
       const b = state.config.bell_schedule;
       $("hdrTitle").textContent = "Cadence";
       $("hdrSub").textContent = state.config.sections.length
-        ? `${m.institution || "Department"}, ${state.config.sections.length} classes, ${allFacultyList().length} faculty`
+        ? `${m.institution || "Department"} · ${state.config.sections.length} classes`
         : "No schedule loaded";
 
       $("bellInstitution").value = m.institution || "";
@@ -1369,6 +1570,7 @@
       renderConstraintsTab();
       renderSectionsTab();
       previewBellSchedule();
+      updateNavBadges();
     }
 
     async function previewBellSchedule() {
@@ -1381,7 +1583,7 @@
       $("bellPreview").innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;">` +
         data.timeline.map((t) => t.kind === "break"
           ? `<span class="tag warn">${esc(t.label)}: ${esc(t.range)} (${t.duration_min} min)</span>`
-          : `<span class="tag spruce">${esc(t.label)}: ${esc(t.range)}</span>`
+          : `<span class="tag accent">${esc(t.label)}: ${esc(t.range)}</span>`
         ).join("") + `</div>`;
     }
 
@@ -1472,12 +1674,12 @@
       if (data.result) {
         applySolverResult(data.result);
         if (data.result.status === "OPTIMAL" || data.result.status === "FEASIBLE") {
-          setBanner("ok", `Generated ${data.result.status.toLowerCase()} timetable in ${data.result.solve_time_sec}s with ${data.result.clash_count} clashes.`,
-            `<span class="tag ok">${data.result.audit?.passed_checks}/${data.result.audit?.total_checks} checks passed</span>`);
+          toast(`Generated ${data.result.status.toLowerCase()} schedule with zero clashes`);
           switchTab("timetables");
         }
       } else {
-        setBanner("ok", `Detected ${data.predictions.faculty_count} faculty, ${data.predictions.sections_count} classes, and ${data.predictions.labs_count} labs. Review below before generating.`);
+        setBanner("ok", `Detected ${data.predictions.faculty_count} faculty, ${data.predictions.sections_count} classes, and ${data.predictions.labs_count} labs.`);
+        toast("Sheet analyzed");
       }
     }
 
@@ -1485,16 +1687,16 @@
       const p = data.predictions;
       $("predictionPanel").classList.remove("hidden");
       $("predStats").innerHTML = `
-        <div class="metric"><div class="metric-label">Faculty</div><div class="metric-value">${p.faculty_count}</div></div>
-        <div class="metric"><div class="metric-label">Classes</div><div class="metric-value">${p.sections_count}</div></div>
-        <div class="metric"><div class="metric-label">Allocations</div><div class="metric-value">${p.allocations_count}</div></div>
-        <div class="metric"><div class="metric-label">Labs</div><div class="metric-value">${p.labs_count}</div></div>
-        <div class="metric"><div class="metric-label">Classrooms</div><div class="metric-value">${p.classrooms_count}</div></div>
-        <div class="metric"><div class="metric-label">Locked slots</div><div class="metric-value">${p.locks_count}</div></div>
+        <div class="kpi"><div class="kpi-label">Faculty</div><div class="kpi-val">${p.faculty_count}</div></div>
+        <div class="kpi"><div class="kpi-label">Classes</div><div class="kpi-val">${p.sections_count}</div></div>
+        <div class="kpi"><div class="kpi-label">Allocations</div><div class="kpi-val">${p.allocations_count}</div></div>
+        <div class="kpi"><div class="kpi-label">Labs</div><div class="kpi-val">${p.labs_count}</div></div>
+        <div class="kpi"><div class="kpi-label">Classrooms</div><div class="kpi-val">${p.classrooms_count}</div></div>
+        <div class="kpi"><div class="kpi-label">Locked slots</div><div class="kpi-val">${p.locks_count}</div></div>
       `;
 
       $("predWarnings").innerHTML = (data.warnings || []).length
-        ? `<div class="status-line warn" style="display:block;margin-bottom:12px;"><strong>Notes</strong><ul style="margin:4px 0 0 18px;padding:0;">${data.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>`
+        ? `<div class="status-strip warn" style="display:block;margin-bottom:12px;"><strong>Notes</strong><ul style="margin:4px 0 0 18px;padding:0;">${data.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>`
         : "";
 
       $("sheetMappingsArea").innerHTML = (data.sheets || []).map((sh) => {
@@ -1503,10 +1705,10 @@
         ).join("");
         const mappedFields = ROLES.filter((r) => sh.detected_mapping[r] || ["section", "name", "faculty", "hours", "rooms"].includes(r));
         return `
-          <div style="border-top:1px solid var(--rule);padding:12px 0;">
+          <div style="border-top:1px solid var(--border-light);padding:12px 0;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
               <strong>${esc(sh.sheet_name)}</strong>
-              <span class="tag spruce">${esc(sh.role)}, ${sh.rows} rows</span>
+              <span class="tag accent">${esc(sh.role)}, ${sh.rows} rows</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
               ${mappedFields.map((r) => `
@@ -1556,7 +1758,7 @@
       `;
 
       $("predRoomsArea").innerHTML = [
-        ...p.labs.map((r) => `<span class="tag spruce">${esc(r.id)} (lab, ${r.capacity})</span>`),
+        ...p.labs.map((r) => `<span class="tag accent">${esc(r.id)} (lab, ${r.capacity})</span>`),
         ...p.classrooms.map((r) => `<span class="tag">${esc(r.id)} (room, ${r.capacity})</span>`),
       ].join("") || `<span class="lead">No rooms detected.</span>`;
     }
@@ -1578,8 +1780,9 @@
         return;
       }
       const btn = $("btnGenerate");
+      const label = btn.querySelector("span");
       btn.disabled = true;
-      btn.textContent = "Solving...";
+      label.textContent = "Solving...";
       setBanner("info", "Running CP-SAT solver...");
 
       state.config.preferences = {
@@ -1607,11 +1810,14 @@
         if (!res.ok) { setBanner("err", data.detail || "Solver failed."); return; }
         applySolverResult(data);
         if (state.activeTab === "upload") switchTab("timetables");
+        if (data.status === "OPTIMAL" || data.status === "FEASIBLE") {
+          toast(`Schedule ready in ${data.solve_time_sec}s`);
+        }
       } catch (e) {
         setBanner("err", "Network error: " + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate timetable";
+        label.textContent = "Generate timetable";
       }
     }
 
@@ -1634,9 +1840,10 @@
       } else {
         const issueHtml = (data.issues || []).map((i) => `<li>${esc(i)}</li>`).join("");
         setBanner("err", data.message, `<span class="tag err">${esc(data.status)}</span>`);
-        $("timetableContainer").innerHTML = `<div class="status-line err" style="display:block;"><strong>Solver notes</strong><ul style="margin:6px 0 0 18px;">${issueHtml}</ul></div>`;
+        $("timetableContainer").innerHTML = `<div class="status-strip err" style="display:block;"><strong>Solver notes</strong><ul style="margin:6px 0 0 18px;">${issueHtml}</ul></div>`;
         $("courseLegendCard").classList.add("hidden");
       }
+      updateNavBadges();
     }
 
     function renderStats() {
@@ -1644,12 +1851,12 @@
       if (!st) return;
       const avgP = state.result?.audit?.avg_pressure_score ?? 0;
       $("statsRow").innerHTML = `
-        <div class="metric"><div class="metric-label">Classes</div><div class="metric-value">${st.total_sections}</div></div>
-        <div class="metric"><div class="metric-label">Faculty</div><div class="metric-value">${st.total_faculty}</div></div>
-        <div class="metric"><div class="metric-label">Rooms and labs</div><div class="metric-value">${st.total_rooms_used}</div></div>
-        <div class="metric"><div class="metric-label">Locked slots</div><div class="metric-value">${st.total_locked_cells}</div></div>
-        <div class="metric"><div class="metric-label">Solve time</div><div class="metric-value">${state.result.solve_time_sec}s</div></div>
-        <div class="metric"><div class="metric-label">Avg pressure</div><div class="metric-value">${avgP}</div></div>
+        <div class="kpi"><div class="kpi-label">Classes</div><div class="kpi-val">${st.total_sections}</div></div>
+        <div class="kpi"><div class="kpi-label">Faculty</div><div class="kpi-val">${st.total_faculty}</div></div>
+        <div class="kpi"><div class="kpi-label">Rooms and labs</div><div class="kpi-val">${st.total_rooms_used}</div></div>
+        <div class="kpi"><div class="kpi-label">Locked slots</div><div class="kpi-val">${st.total_locked_cells}</div></div>
+        <div class="kpi"><div class="kpi-label">Solve time</div><div class="kpi-val">${state.result.solve_time_sec}s</div></div>
+        <div class="kpi"><div class="kpi-label">Avg pressure</div><div class="kpi-val">${avgP}</div></div>
       `;
     }
 
@@ -1674,6 +1881,15 @@
       $("entitySelect").innerHTML = opts.map((o) => `<option value="${esc(o.value)}" ${o.value === state.selectedEntity ? "selected" : ""}>${esc(o.label)}</option>`).join("");
     }
 
+    function stepEntity(delta) {
+      const sel = $("entitySelect");
+      if (!sel.options.length) return;
+      const next = (sel.selectedIndex + delta + sel.options.length) % sel.options.length;
+      sel.selectedIndex = next;
+      state.selectedEntity = sel.value;
+      renderActiveView();
+    }
+
     function renderActiveView() {
       const r = state.result;
       if (!r || !r.sections || !r.sections.length) return;
@@ -1689,7 +1905,7 @@
         const fh = r.audit?.section_free_hours?.[sec.id] ?? 0;
         const totHrs = sec.courses.reduce((a, c) => a + Number(c.hours_per_week), 0);
         metaTitle = sec.label;
-        metaTags = `<span class="tag spruce">Room ${esc(sec.classroom)}</span><span class="tag">${totHrs} assigned hrs</span><span class="tag ok">${fh} free hrs</span>`;
+        metaTags = `<span class="tag accent">Room ${esc(sec.classroom)}</span><span class="tag">${totHrs} assigned hrs</span><span class="tag ok">${fh} free hrs</span>`;
         printTitle = `Class timetable: ${sec.label}`;
         metaRight = `Classroom: ${sec.classroom} | Weekly hours: ${totHrs}`;
         $("courseLegendCard").classList.remove("hidden");
@@ -1702,7 +1918,7 @@
         const load = r.faculty_load[ent] || 0;
         const free = days.length * r.bell.periods.length - load;
         metaTitle = ent;
-        metaTags = `<span class="tag spruce">${load} teaching hrs</span><span class="tag ok">${free} free hrs</span>`;
+        metaTags = `<span class="tag accent">${load} teaching hrs</span><span class="tag ok">${free} free hrs</span>`;
         printTitle = `Faculty timetable: ${ent}`;
         metaRight = `Weekly load: ${load} hours`;
         $("courseLegendCard").classList.add("hidden");
@@ -1711,7 +1927,7 @@
         const load = r.room_load[ent] || 0;
         const cap = days.length * r.bell.periods.length;
         metaTitle = ent;
-        metaTags = `<span class="tag spruce">${load} / ${cap} hrs used</span><span class="tag ok">${cap - load} free hrs</span>`;
+        metaTags = `<span class="tag accent">${load} / ${cap} hrs used</span><span class="tag ok">${cap - load} free hrs</span>`;
         printTitle = `Room timetable: ${ent}`;
         metaRight = `Utilization: ${load} of ${cap} hours`;
         $("courseLegendCard").classList.add("hidden");
@@ -1728,7 +1944,7 @@
           <span>${esc(metaRight)}</span>
         </div>
       `;
-      $("gridMeta").innerHTML = `<div class="ledger-title">${esc(metaTitle)}</div><div class="ledger-detail">${metaTags}</div>`;
+      $("gridMeta").innerHTML = `<div class="ledger-title">${esc(metaTitle)}</div><div class="ledger-tags">${metaTags}</div>`;
 
       const lockSvg = `<svg class="lock-mark" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
@@ -1763,10 +1979,7 @@
           }
           const p = t.period;
           const cell = grid?.[d]?.[p];
-          if (!cell) {
-            html += `<td class="slot empty">Free</td>`;
-            continue;
-          }
+          if (!cell) { html += `<td class="slot empty">Free</td>`; continue; }
 
           let span = 1;
           while (i + span < timeline.length && timeline[i + span].kind === "period") {
@@ -1783,9 +1996,7 @@
             const maxFac = span >= 3 ? 6 : span === 2 ? 3 : 2;
             const facs = cell.faculty || [];
             sub = facs.slice(0, maxFac).join(", ") + (facs.length > maxFac ? ` +${facs.length - maxFac}` : "");
-            if (cell.kind === "lab" && cell.rooms?.length) {
-              roomBadge = `<div class="slot-room">${esc(cell.rooms.join(", "))}</div>`;
-            }
+            if (cell.kind === "lab" && cell.rooms?.length) roomBadge = `<div class="slot-room">${esc(cell.rooms.join(", "))}</div>`;
           } else if (state.view === "faculty") {
             title = cell.course;
             sub = cell.section;
@@ -1794,7 +2005,6 @@
             title = cell.section;
             sub = `${cell.course}${cell.faculty?.length ? ", " + cell.faculty.slice(0, span >= 2 ? 3 : 2).join(", ") : ""}`;
           }
-
           const clk = state.view === "class" ? `onclick="toggleLockCell('${esc(ent)}','${esc(d)}',${p},'${esc(cell.course)}')"` : "";
           html += `<td class="slot ${cls}" colspan="${span}" ${clk} title="${esc(cell.name || title)}">${lock}<div class="slot-title">${esc(title)}</div>${sub ? `<div class="slot-meta">${esc(sub)}</div>` : ""}${roomBadge}</td>`;
           i += span - 1;
@@ -1812,8 +2022,10 @@
       if (idx >= 0) {
         if (locks[idx].section === "ALL") { alert(`Globally locked for ${locks[idx].course}. Edit in Constraints.`); return; }
         locks.splice(idx, 1);
+        toast(`Unlocked ${secId} ${day} P${period}`);
       } else {
         locks.push({ section: secId, day, period: Number(period), course, reason: "Pinned" });
+        toast(`Locked ${secId} ${day} P${period} = ${course}`);
       }
       renderConstraintsTab();
       runGenerate();
@@ -1822,20 +2034,20 @@
     function renderVerificationReport() {
       const audit = state.result?.audit;
       if (!audit) {
-        $("verifyBanner").className = "status-line";
+        $("verifyBanner").className = "status-strip";
         $("verifyBanner").innerHTML = "<span>Generate a timetable to run the verification checks.</span>";
         $("auditChecksGrid").innerHTML = "";
         $("roomReportTable").innerHTML = "";
         $("facultyReportTable").innerHTML = "";
-        $("freeFinderResult").innerHTML = "";
+        $("freeFinderResult").innerHTML = `<p class="lead">Generate a timetable first to inspect free periods.</p>`;
         return;
       }
 
-      $("verifyBanner").className = "status-line " + (audit.all_passed ? "ok" : "warn");
+      $("verifyBanner").className = "status-strip " + (audit.all_passed ? "ok" : "warn");
       $("verifyBanner").innerHTML = `
         <span><strong>${audit.all_passed ? "All checks passed" : "Review suggested"}</strong> — ${audit.passed_checks} of ${audit.total_checks} checks passed across ${audit.total_slot_assignments} scheduled periods.</span>
         <span class="status-tags">
-          <span class="tag spruce">Average pressure ${audit.avg_pressure_score ?? 0}/100</span>
+          <span class="tag accent">Average pressure ${audit.avg_pressure_score ?? 0}/100</span>
           <span class="tag ${audit.all_passed ? "ok" : "warn"}">${audit.all_passed ? "Zero clashes" : "See flagged items"}</span>
         </span>
       `;
@@ -1875,19 +2087,19 @@
       $("freeFinderResult").innerHTML = `
         <div class="free-col">
           <h4>Free classes (${entry.free_sections.length})</h4>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${entry.free_sections.length ? entry.free_sections.map((s) => `<span class="tag ok">${esc(s)}</span>`).join("") : `<span class="lead">All classes occupied.</span>`}
           </div>
         </div>
         <div class="free-col">
           <h4>Free faculty (${entry.free_faculty.length})</h4>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow-y:auto;">
-            ${entry.free_faculty.length ? entry.free_faculty.map((f) => `<span class="tag spruce">${esc(f)}</span>`).join("") : `<span class="lead">All faculty teaching.</span>`}
+          <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow-y:auto;">
+            ${entry.free_faculty.length ? entry.free_faculty.map((f) => `<span class="tag accent">${esc(f)}</span>`).join("") : `<span class="lead">All faculty teaching.</span>`}
           </div>
         </div>
         <div class="free-col">
           <h4>Free rooms and labs (${entry.free_rooms.length})</h4>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow-y:auto;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow-y:auto;">
             ${entry.free_rooms.length ? entry.free_rooms.map((rm) => `<span class="tag">${esc(rm)}</span>`).join("") : `<span class="lead">All rooms occupied.</span>`}
           </div>
         </div>
@@ -1922,7 +2134,7 @@
         else if (r.type === "unavailable") desc = `${r.faculty} unavailable on ${r.day}, ${r.period === "ALL" ? "all periods" : "P" + r.period}`;
         else if (r.type === "prefer_period") desc = `${r.section} ${r.course} prefers P${r.period}`;
         else if (r.type === "force_period") desc = `${r.section} ${r.course} fixed at P${r.period}`;
-        return `<tr><td><span class="tag spruce">${esc(r.type.replace(/_/g, " "))}</span></td><td>${esc(desc)}</td><td style="text-align:right;"><button class="danger sm" onclick="removeRule(${i})">Remove</button></td></tr>`;
+        return `<tr><td><span class="tag accent">${esc(r.type.replace(/_/g, " "))}</span></td><td>${esc(desc)}</td><td style="text-align:right;"><button class="danger sm" onclick="removeRule(${i})">Remove</button></td></tr>`;
       }).join("") || `<tr><td colspan="3" style="color:var(--ink-muted);">No custom rules added.</td></tr>`;
     }
 
@@ -1978,6 +2190,7 @@
       const selSet = new Set(($("ncFaculty")?.value || "").split(",").map((s) => s.trim()).filter(Boolean));
       $("facPickerChips").innerHTML = dir.map((f) => `<span class="fac-chip ${selSet.has(f.name) ? "selected" : ""}" onclick="togglePickerFaculty('${esc(f.name).replace(/'/g, "\\'")}')">${esc(f.name)}</span>`).join("") || `<span class="lead">Added or imported faculty appear here.</span>`;
       $("facDirTbody").innerHTML = dir.map((f, i) => `<tr><td>${i + 1}</td><td><strong>${esc(f.name)}</strong></td><td>${esc(f.phone || "-")}</td><td>${esc(f.cabin || "-")}</td><td style="text-align:right;"><button class="danger sm" onclick="removeDirFac('${esc(f.name).replace(/'/g, "\\'")}')">Remove</button></td></tr>`).join("");
+      updateNavBadges();
     }
     window.togglePickerFaculty = (name) => {
       const inp = $("ncFaculty");
@@ -2021,6 +2234,7 @@
           ...(data.summaries || []).map((s) => esc(s)),
         ]);
         $("cmdInput").value = "";
+        toast("Schedule updated");
       } finally {
         $("btnSendCmd").disabled = false;
         $("btnSendCmd").textContent = "Apply change";
@@ -2046,6 +2260,13 @@
       mic.addEventListener("click", () => listening ? rec.stop() : rec.start());
     }
 
+    // Event Listeners
+    $("btnMenu").addEventListener("click", () => {
+      $("sidebar").classList.toggle("open");
+      $("sidebarBackdrop").classList.toggle("open");
+    });
+    $("sidebarBackdrop").addEventListener("click", closeMobileNav);
+
     document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.querySelectorAll("#viewSwitch button").forEach((b) => b.addEventListener("click", () => {
       document.querySelectorAll("#viewSwitch button").forEach((x) => x.classList.remove("active"));
@@ -2055,12 +2276,15 @@
       renderActiveView();
     }));
     $("entitySelect").addEventListener("change", (e) => { state.selectedEntity = e.target.value; renderActiveView(); });
+    $("btnPrevEntity").addEventListener("click", () => stepEntity(-1));
+    $("btnNextEntity").addEventListener("click", () => stepEntity(1));
     $("ffDay").addEventListener("change", renderFreeFinder);
     $("ffPeriod").addEventListener("change", renderFreeFinder);
 
     const dz = $("dropzone");
     const fi = $("smartFileInput");
     dz.addEventListener("click", () => fi.click());
+    dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } });
     dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
     dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
     dz.addEventListener("drop", (e) => {
@@ -2071,7 +2295,7 @@
 
     $("btnAnalyzePaste").addEventListener("click", () => {
       const txt = $("pasteBox").value.trim();
-      if (!txt) return alert("Paste CSV or Excel rows first.");
+      if (!txt) return toast("Paste CSV or Excel rows first");
       handleSmartPaste(txt);
     });
     $("btnReapplyMapping").addEventListener("click", () => {
@@ -2084,18 +2308,19 @@
       const csv = "Year,Section,Subject,Faculty,Hours,Type,Room\nII,A,Subject 1,Dr. Teacher 1,4,Theory,Room 101\nII,A,Subject 1 Lab,Dr. Teacher 1; Ms. Teacher 2,3,Lab,Lab 1\n";
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = "timetable_template.csv";
+      a.download = "cadence_template.csv";
       a.click();
     });
 
     $("btnGenerate").addEventListener("click", runGenerate);
     $("btnPrint").addEventListener("click", () => window.print());
-    $("btnClearAll").addEventListener("click", () => { if (confirm("Clear all data and start with an empty workspace?")) loadCleanWorkspace(); });
+    $("btnClearAll").addEventListener("click", () => { if (confirm("Clear all data and start with an empty workspace?")) { loadCleanWorkspace(); toast("Workspace cleared"); } });
     $("btnExportJson").addEventListener("click", () => {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state.config, null, 2)], { type: "application/json" }));
-      a.download = "timetable_config.json";
+      a.download = "cadence_config.json";
       a.click();
+      toast("Exported JSON");
     });
     $("btnImportJson").addEventListener("click", () => $("fileImportJson").click());
     $("fileImportJson").addEventListener("change", async (e) => {
@@ -2115,8 +2340,22 @@
       $("btnUndo").disabled = state.history.length === 0;
       syncHeaderAndForms();
       if (state.config.sections.length) await runGenerate();
+      toast("Reverted last change");
     });
     setupVoice();
+
+    // Keyboard shortcuts: Ctrl+K or / focuses command bar
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      const inField = tag === "input" || tag === "textarea" || tag === "select";
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        $("cmdInput").focus();
+      } else if (!inField && e.key === "/") {
+        e.preventDefault();
+        $("cmdInput").focus();
+      }
+    });
 
     $("btnAddBreak").addEventListener("click", () => {
       state.config.bell_schedule.breaks.push({ after_period: Number($("newBreakAfter").value), label: $("newBreakLabel").value.trim() || "Break", duration_min: Number($("newBreakDur").value) || 15 });
@@ -2131,13 +2370,14 @@
       state.config.bell_schedule.num_periods = Number($("bellPeriods").value);
       state.config.bell_schedule.days = $("bellDays").value.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
       syncHeaderAndForms();
-      setBanner("info", "Working hours updated. Generate the timetable to re-solve.");
+      toast("Working hours updated");
     });
 
     $("frType").addEventListener("change", updateRuleFields);
     $("btnAddLock").addEventListener("click", () => {
       state.config.locked_slots.push({ section: $("lkSection").value, day: $("lkDay").value, period: Number($("lkPeriod").value), course: $("lkCourse").value, reason: "Manual lock" });
       renderConstraintsTab();
+      toast("Slot locked");
     });
     $("btnAddRule").addEventListener("click", () => {
       const t = $("frType").value, rule = { type: t };
@@ -2146,6 +2386,7 @@
       else { rule.section = $("frSection").value; rule.course = $("frCourse").value; rule.day = $("frDay").value; rule.period = $("frPeriod").value === "ALL" ? 1 : Number($("frPeriod").value); }
       state.config.faculty_rules.push(rule);
       renderConstraintsTab();
+      toast("Rule added");
     });
 
     $("editSectionSelect").addEventListener("change", (e) => { state.editSectionId = e.target.value; renderSectionsTab(); });
@@ -2155,19 +2396,19 @@
       state.config.sections.push({ id: id.trim(), label: id.trim(), classroom: room.trim(), advisors: [], courses: [] });
       if (!state.config.rooms.some((r) => r.id === room.trim())) state.config.rooms.push({ id: room.trim(), type: "classroom", capacity: 65 });
       state.editSectionId = id.trim();
-      renderSectionsTab(); renderConstraintsTab();
+      renderSectionsTab(); renderConstraintsTab(); updateNavBadges();
     });
     $("btnDeleteSection").addEventListener("click", () => {
       if (!state.editSectionId) return;
       state.config.sections = state.config.sections.filter((s) => s.id !== state.editSectionId);
       state.editSectionId = state.config.sections[0]?.id || "";
-      renderSectionsTab(); renderConstraintsTab();
+      renderSectionsTab(); renderConstraintsTab(); updateNavBadges();
     });
     $("btnAddCourse").addEventListener("click", () => {
       const sec = state.config.sections.find((s) => s.id === state.editSectionId);
-      if (!sec) return alert("Add a section first.");
+      if (!sec) return toast("Add a section first");
       const code = $("ncCode").value.trim().toUpperCase();
-      if (!code) return alert("Enter a course code.");
+      if (!code) return toast("Enter a course code");
       const rm = $("ncRoom").value.trim() || sec.classroom;
       sec.courses.push({
         code, course_code: code, name: $("ncName").value.trim() || code, kind: $("ncKind").value,
@@ -2177,6 +2418,7 @@
       });
       $("ncCode").value = ""; $("ncName").value = ""; $("ncFaculty").value = ""; $("ncRoom").value = "";
       renderSectionsTab(); renderConstraintsTab();
+      toast(`Added ${code}`);
     });
     $("ncFaculty").addEventListener("input", renderFacultyDirectory);
     $("btnAddFaculty").addEventListener("click", () => {
@@ -2185,6 +2427,7 @@
       state.config.faculty_directory.push({ name, phone: $("nfPhone").value.trim(), cabin: $("nfCabin").value.trim() });
       $("nfName").value = ""; $("nfPhone").value = ""; $("nfCabin").value = "";
       renderFacultyDirectory(); renderConstraintsTab();
+      toast(`Added ${name}`);
     });
 
     loadCleanWorkspace();
