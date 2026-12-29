@@ -1,0 +1,24 @@
+# Cadence — Academic Timetable Studio
+
+> Free automatic constraint-based college timetable generator powered by Google OR-Tools CP-SAT. Upload any CSV or Excel (.xlsx) sheet to auto-predict classes, faculty, working hours, labs, and free periods, then generate clash-free, balanced, A4 print-ready timetables.
+
+## Key Links
+- Live App: https://cadence-timetable.vercel.app/
+- About Page: https://cadence-timetable.vercel.app/about
+- Sitemap: https://cadence-timetable.vercel.app/sitemap.xml
+- GitHub Repository: https://github.com/MurasoliB/cadence-timetable
+
+## Creator
+- Name: Murasoli B
+- GitHub: https://github.com/MurasoliB
+- Email: balajimurasoli@gmail.com
+
+## Capabilities
+- Smart CSV, TSV, and Excel (.xlsx) auto-detection with custom headers
+- Zero teacher overlaps and zero lab/room double-bookings via Google OR-Tools CP-SAT
+- Strict morning (P2–P4) and afternoon (P5–P7) lab session windows (never crossing lunch or Saturday)
+- Faculty workload fairness and anti-burnout pressure scoring
+- 8-point independent verification audit
+- Free class, free faculty, and free room/lab finder
+- Voice and natural-language schedule editing with Undo
+- Official bordered A4 landscape PDF printing

@@ -85,6 +85,11 @@ def serve_robots():
     return FileResponse(STATIC_DIR / "robots.txt", media_type="text/plain")
 
 
+@app.get("/llms.txt")
+def serve_llms():
+    return FileResponse(STATIC_DIR / "llms.txt", media_type="text/plain")
+
+
 @app.get("/sitemap.xml")
 def serve_sitemap():
     return FileResponse(STATIC_DIR / "sitemap.xml", media_type="application/xml")

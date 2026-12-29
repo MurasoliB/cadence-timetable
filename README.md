@@ -1,25 +1,43 @@
-# Cadence — Timetable Manager
+# Cadence — Automatic College Timetable Generator
 
-A **clean-slate, zero-hardcoded-data** Timetable Manager powered by **Google OR-Tools (CP-SAT)**, **FastAPI**, and a smart auto-detecting **CSV / Excel (.xlsx)** importer.
+**Live App:** [cadence-timetable.vercel.app](https://cadence-timetable.vercel.app/) · **About:** [cadence-timetable.vercel.app/about](https://cadence-timetable.vercel.app/about)
+
+Cadence is a free, open-source **academic timetable manager** powered by **Google OR-Tools (CP-SAT)** and **FastAPI**. Upload any **CSV, TSV, or Excel (`.xlsx`)** department sheet and generate mathematically verified, **zero-clash**, workload-balanced timetables in seconds.
+
+---
+
+## Why Cadence?
+
+Manual college timetabling across multiple years and sections is slow and error-prone — and AI chatbots (LLMs) frequently hallucinate double-bookings. **Cadence** uses a real **CP-SAT constraint solver** to *prove* zero teacher and lab overlaps while keeping faculty schedules fair.
 
 ## Key Features
 
-- **Starts 100% clean** — no preloaded college data or old timetables.
-- **Smart Auto-Prediction on Upload** — drop any `.xlsx`, `.xls`, `.csv`, or `.tsv` file (or paste from Excel/Google Sheets) with *any* header names. Automatically predicts:
-  - Column roles (section, year, course, faculty, working hours, lab/room, phone, cabin, max/day, day/period locks)
-  - Faculty names, weekly working hours, free hours & recommended max/day
-  - Sections/classes, assigned working hours & **FREE hours/week**
-  - Labs vs classrooms & contiguous lab block sizes
-  - Existing Day × Period schedule grids (multi-sheet Excel supported!)
-- **Google OR-Tools CP-SAT Engine** — guarantees **0 teacher overlaps** and **0 lab/room clashes** across all sections and years.
-- **6-Point Verification Report + Free Finder** — audits teacher overlaps, lab availability, exact weekly hours, contiguous blocks, locked slots, and faculty rules; plus a live **Free Class / Free Faculty / Free Lab Finder** for any day & period.
-- **Voice (🎤) & Text Command Bar** — speak or type edits (with optional local **Ollama** upgrade).
+- **Smart CSV / Excel Auto-Detection** — No fixed template required. Automatically predicts columns, classes/sections, faculty names, weekly working hours, free hours, labs, and block sizes.
+- **Zero-Clash Guarantee (CP-SAT)** — Prevents teacher double-bookings across all years/sections and protects shared lab room capacity.
+- **Strict Lab & Theory Structure** — Keeps 3-hour labs inside clean Morning (`P2–P4`) or Afternoon (`P5–P7`) windows (never splitting across lunch or Saturday), max 1 lab/day/section, and max 1 hr/day per core theory subject.
+- **Faculty Anti-Burnout Fairness** — Balances daily teaching hours, avoids back-to-back heavy or lab days, discourages theory right next to a 3-hour lab, and computes a live **Pressure Score (`0–100`)**.
+- **8-Point Verification Audit & Free Finder** — Independently checks every slot and lets you query **free classes, free faculty, and free rooms/labs** for any day & period.
+- **Voice & Text Command Bar** — Speak or type schedule updates (e.g., *"Make Dr. Ravi unavailable Friday morning"*) with one-click **Undo**. Auto-upgrades to local **Ollama** if installed.
+- **4 Themes & A4 Landscape Print PDF** — Includes `Oxford Navy`, `Warm Sunset`, `Forest Emerald`, and `Midnight Dark` modes, plus bordered A4 Landscape print sheets with course legend and signature lines.
 
-## Quick Start
+## Tech Stack
 
-```powershell
-cd C:\Users\ELCOT\.gemini\antigravity\scratch\timetable_generator
+- **Solver:** Google OR-Tools (`CP-SAT`)
+- **Backend:** Python, FastAPI, `openpyxl` (zero `pandas` dependency for lean serverless deploys)
+- **Frontend:** Vanilla HTML/CSS/JS (`Fraunces` + `DM Sans`)
+- **Hosting:** Vercel (`@vercel/python`)
+
+## Run Locally
+
+```bash
+git clone https://github.com/MurasoliB/cadence-timetable.git
+cd cadence-timetable
+pip install -r requirements.txt
 python server.py
 ```
 
-Open **http://127.0.0.1:8090** in your browser and drop your CSV or Excel sheet!
+Open **http://127.0.0.1:8090** in your browser.
+
+## Author
+
+Created by **[Murasoli B](https://github.com/MurasoliB)** · [balajimurasoli@gmail.com](mailto:balajimurasoli@gmail.com)
