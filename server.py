@@ -126,6 +126,14 @@ def serve_indexnow_key():
     return FileResponse(key_path, media_type="text/plain")
 
 
+@app.get("/google7ca0612b07e870ad.html")
+def serve_google_verification():
+    verify_path = STATIC_DIR / "google7ca0612b07e870ad.html"
+    if not verify_path.exists():
+        raise HTTPException(status_code=404, detail="Verification file not found")
+    return FileResponse(verify_path, media_type="text/html")
+
+
 @app.get("/favicon.ico")
 def serve_favicon_ico():
     ico_path = STATIC_DIR / "favicon.ico"
