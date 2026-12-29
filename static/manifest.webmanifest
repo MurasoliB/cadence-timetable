@@ -1,0 +1,17 @@
+{
+  "name": "Cadence — Academic Timetable Studio",
+  "short_name": "Cadence",
+  "description": "Free automatic constraint-based college timetable generator powered by Google OR-Tools CP-SAT with smart CSV/Excel import and zero-clash verification.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

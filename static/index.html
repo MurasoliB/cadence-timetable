@@ -3,14 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cadence — Academic Timetable Studio</title>
+  <title>Cadence — Free Automatic College Timetable Generator (CP-SAT)</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/static/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="canonical" href="https://cadence-timetable.vercel.app/" />
   <meta name="theme-color" content="#1d4ed8" />
-  <meta name="description" content="Cadence — Automatic constraint-based college timetable manager powered by Google OR-Tools CP-SAT." />
-  <meta property="og:title" content="Cadence — Academic Timetable Studio" />
-  <meta property="og:description" content="Upload any CSV or Excel sheet to auto-predict classes, faculty, labs, and free hours, then generate clash-free timetables with CP-SAT." />
+  <meta name="author" content="Murasoli B" />
+  <meta name="robots" content="index, follow" />
+  <meta name="keywords" content="college timetable generator, automatic timetable maker, zero clash timetable, CP-SAT timetable, OR-Tools scheduler, university schedule generator, Excel to timetable, CSV timetable maker, faculty workload balancer, Cadence timetable" />
+  <meta name="description" content="Cadence is a free automatic college timetable generator powered by Google OR-Tools CP-SAT. Upload any CSV or Excel sheet to auto-predict classes, faculty, labs, and free periods, then generate clash-free, balanced A4 print-ready schedules." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Cadence" />
+  <meta property="og:url" content="https://cadence-timetable.vercel.app/" />
+  <meta property="og:title" content="Cadence — Free Automatic College Timetable Generator" />
+  <meta property="og:description" content="Upload any CSV or Excel sheet to auto-predict classes, faculty, labs, and free hours, then generate zero-clash timetables with CP-SAT." />
+  <meta property="og:image" content="https://cadence-timetable.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cadence — Free Automatic College Timetable Generator" />
+  <meta name="twitter:description" content="Zero-clash college timetables from any CSV or Excel sheet using Google OR-Tools CP-SAT." />
+  <meta name="twitter:image" content="https://cadence-timetable.vercel.app/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Cadence",
+    "alternateName": "Cadence Timetable Manager",
+    "url": "https://cadence-timetable.vercel.app/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web Browser",
+    "description": "Automatic constraint-based college timetable generator powered by Google OR-Tools CP-SAT with smart CSV/Excel import, zero-clash verification, faculty workload fairness, free slot finder, voice/text edits, and A4 landscape PDF printing.",
+    "image": "https://cadence-timetable.vercel.app/og-image.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "creator": {
+      "@type": "Person",
+      "name": "Murasoli B",
+      "url": "https://github.com/MurasoliB"
+    },
+    "featureList": [
+      "Smart CSV and Excel auto-detection",
+      "Zero teacher and lab overlaps with Google OR-Tools CP-SAT",
+      "Strict morning and afternoon lab session windows",
+      "Faculty anti-burnout workload balancing",
+      "Free class, faculty, and room finder",
+      "Voice and natural-language schedule editing",
+      "A4 landscape PDF print export"
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
@@ -1110,6 +1153,10 @@
           <span>Classes and faculty</span>
           <span class="nav-count hidden" id="navFacCount">0</span>
         </button>
+        <a class="nav-tab" href="/about" style="text-decoration:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>About</span>
+        </a>
       </div>
 
       <div class="sidebar-spacer"></div>
@@ -2344,7 +2391,7 @@
 
     $("btnMenu").addEventListener("click", () => { $("sidebar").classList.toggle("open"); $("sidebarBackdrop").classList.toggle("open"); });
     $("sidebarBackdrop").addEventListener("click", closeMobileNav);
-    document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.querySelectorAll("#viewSwitch button").forEach((b) => b.addEventListener("click", () => {
       document.querySelectorAll("#viewSwitch button").forEach((x) => x.classList.remove("active"));
       b.classList.add("active"); state.view = b.dataset.view; populateEntitySelect(); renderActiveView();

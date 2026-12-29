@@ -72,6 +72,34 @@ def empty_config() -> Dict[str, Any]:
     }
 
 
+@app.get("/about")
+def serve_about():
+    about_path = STATIC_DIR / "about.html"
+    if not about_path.exists():
+        raise HTTPException(status_code=404, detail="About page not found")
+    return FileResponse(about_path, media_type="text/html")
+
+
+@app.get("/robots.txt")
+def serve_robots():
+    return FileResponse(STATIC_DIR / "robots.txt", media_type="text/plain")
+
+
+@app.get("/sitemap.xml")
+def serve_sitemap():
+    return FileResponse(STATIC_DIR / "sitemap.xml", media_type="application/xml")
+
+
+@app.get("/manifest.webmanifest")
+def serve_manifest():
+    return FileResponse(STATIC_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/og-image.png")
+def serve_og_image():
+    return FileResponse(STATIC_DIR / "og-image.png", media_type="image/png")
+
+
 @app.get("/favicon.svg")
 @app.get("/favicon.ico")
 def serve_favicon():
