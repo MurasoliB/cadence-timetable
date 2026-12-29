@@ -72,6 +72,15 @@ def empty_config() -> Dict[str, Any]:
     }
 
 
+@app.get("/favicon.svg")
+@app.get("/favicon.ico")
+def serve_favicon():
+    fav_path = STATIC_DIR / "favicon.svg"
+    if not fav_path.exists():
+        raise HTTPException(status_code=404, detail="Favicon not found")
+    return FileResponse(fav_path, media_type="image/svg+xml")
+
+
 @app.get("/")
 def serve_index():
     index_path = STATIC_DIR / "index.html"
