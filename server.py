@@ -105,9 +105,40 @@ def serve_og_image():
     return FileResponse(STATIC_DIR / "og-image.png", media_type="image/png")
 
 
-@app.get("/favicon.svg")
+@app.get("/icon-192.png")
+def serve_icon_192():
+    return FileResponse(STATIC_DIR / "icon-192.png", media_type="image/png")
+
+
+@app.get("/icon-512.png")
+def serve_icon_512():
+    return FileResponse(STATIC_DIR / "icon-512.png", media_type="image/png")
+
+
+INDEXNOW_KEY = "b3db41158ba3a1516d2a920cac768767"
+
+
+@app.get(f"/{INDEXNOW_KEY}.txt")
+def serve_indexnow_key():
+    key_path = STATIC_DIR / f"{INDEXNOW_KEY}.txt"
+    if not key_path.exists():
+        raise HTTPException(status_code=404, detail="IndexNow key not found")
+    return FileResponse(key_path, media_type="text/plain")
+
+
 @app.get("/favicon.ico")
-def serve_favicon():
+def serve_favicon_ico():
+    ico_path = STATIC_DIR / "favicon.ico"
+    if ico_path.exists():
+        return FileResponse(ico_path, media_type="image/x-icon")
+    fav_path = STATIC_DIR / "favicon.svg"
+    if not fav_path.exists():
+        raise HTTPException(status_code=404, detail="Favicon not found")
+    return FileResponse(fav_path, media_type="image/svg+xml")
+
+
+@app.get("/favicon.svg")
+def serve_favicon_svg():
     fav_path = STATIC_DIR / "favicon.svg"
     if not fav_path.exists():
         raise HTTPException(status_code=404, detail="Favicon not found")
